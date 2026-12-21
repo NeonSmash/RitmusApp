@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edzés + Kalória</title>
+<style>
+:root{--bg:#101715;--card:#18221F;--ink:#E8EFEC;--mute:#97A8A1;--line:#E8EFEC;--soft:#2A3733;--acc:#4CC59A;--p:#7FA6E8;--c:#E3B04F;--f:#E88AA8;--bad:#FF8A80;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101715;--card:#18221F;--ink:#E8EFEC;--mute:#97A8A1;--line:#E8EFEC;--soft:#2A3733;--acc:#4CC59A;--p:#7FA6E8;--c:#E3B04F;--f:#E88AA8;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101715;--card:#18221F;--ink:#E8EFEC;--mute:#97A8A1;--line:#E8EFEC;--soft:#2A3733;--acc:#4CC59A;--p:#7FA6E8;--c:#E3B04F;--f:#E88AA8;--bad:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+h2{font-size:17px;margin:0 0 8px;font-weight:800}
+.card{background:var(--card);border-top:6px solid var(--line);padding:14px 16px;margin-bottom:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nav b{font-size:18px}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#0B1512;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.primary{color:#0B1512}}
+.big{font-size:54px;font-weight:800;line-height:1;letter-spacing:-1px}
+.big small{font-size:18px;font-weight:600;letter-spacing:0;color:var(--mute)}
+.sub{color:var(--mute);margin:4px 0 10px}
+.bar{height:10px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.over i{background:var(--bad)}
+#ubar i{background:#C792EA}
+#ubar.over i{background:var(--bad)}
+.mac{display:grid;grid-template-columns:90px 1fr 104px;align-items:center;gap:10px;margin-top:10px;border-top:1px solid var(--soft);padding-top:10px}
+.mac span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form .full{grid-column:1/-1}
+label{font-size:13px;color:var(--mute);display:block}
+input,select{width:100%;font:inherit;padding:9px;border:2px solid var(--soft);background:var(--bg);color:var(--ink);min-height:42px}
+.meal{font-weight:800;margin:14px 0 4px;display:flex;justify-content:space-between}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--soft)}
+.row .m{font-size:13px;color:var(--mute)}
+.row button{border-width:1px;padding:2px 10px;min-height:32px;color:var(--mute)}
+.empty{color:var(--mute);padding:8px 0}
+.week{display:flex;align-items:flex-end;gap:8px;height:120px;position:relative;margin-top:8px}
+.week div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mute)}
+.week i{display:block;width:100%;background:var(--acc);min-height:2px}
+.week i.over{background:var(--bad)}
+.week .sel{color:var(--ink);font-weight:800}
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+summary{cursor:pointer;font-weight:800;font-size:17px}
+.photo input{margin-bottom:8px}.photo input[type=file]{padding:6px}
+.h{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-size:20px;line-height:1;padding:8px 10px 8px 0;align-self:center;display:inline-block}
+.meal .h{padding:4px 8px 4px 0}
+.dt-b{box-shadow:0 -3px 0 var(--acc)}.dt-a{box-shadow:0 3px 0 var(--acc)}.dt-h{background:var(--soft)}
+body.dragging{cursor:grabbing}
+.newm{border:2px dashed var(--soft);color:var(--mute);text-align:center;padding:10px;margin-top:12px;font-size:14px}
+.eg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.row .bt{display:flex;gap:6px}
+.ing{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ig{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 32px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--soft);font-size:14px}
+.ig span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.row button.primary{color:var(--bg)}
+input[readonly]{background:var(--soft);cursor:default}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#f4f4f6;--card:#fff;--ink:#17171a;--mute:#6f6f78;--soft:#ececf0;--line:#ececf0;--acc:#ff7a1a;--p:#0f8a63;--c:#2f6fe4;--f:#b98900;--bad:#d93a30;--dock:#222226;color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1c1c20;--ink:#f3f3f5;--mute:#a0a0aa;--soft:#2e2e34;--line:#2e2e34;--p:#3fc996;--c:#6ea0ff;--f:#f0c33c;--bad:#ff7d73;--dock:#2c2c32;color-scheme:dark}}:root[data-theme="dark"]{--bg:#111113;--card:#1c1c20;--ink:#f3f3f5;--mute:#a0a0aa;--soft:#2e2e34;--line:#2e2e34;--p:#3fc996;--c:#6ea0ff;--f:#f0c33c;--bad:#ff7d73;--dock:#2c2c32;color-scheme:dark}
+body{font-family:Figtree,system-ui,sans-serif}main{padding-bottom:110px}
+.card{border:0;border-radius:20px;margin-bottom:12px}
+button{border:1px solid var(--soft);border-radius:12px}button.primary,:root button.primary{background:var(--acc);border-color:var(--acc);color:#1d0f02}
+input,select{border-width:1px;border-radius:12px}
+.hi{margin:0;font-size:22px;font-weight:800}
+#strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+#strip button{padding:8px 0;border-radius:18px;background:var(--card);line-height:1.3}#strip small{display:block;font-size:12px}#strip button.primary{background:var(--acc)}
+.bar{border-radius:9px}.bar i{border-radius:9px}
+#kbar{height:14px}#kbar i{background:repeating-linear-gradient(60deg,#ff7a1a 0 9px,#ff9a4d 9px 15px)}#kbar.over i{background:var(--bad)}
+.macs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.macs .mac{display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--soft);border-radius:14px;padding:10px;margin:0;gap:8px}
+.macs .mac span:first-child{order:0;font-size:13px}.macs .mac span:last-child{order:1;text-align:left;font-weight:800;font-size:13px}.macs .bar{order:2}
+.week{height:170px}.week i{border-radius:8px;background:repeating-linear-gradient(60deg,#ff7a1a 0 8px,#ff9a4d 8px 13px)}.week i.over{background:var(--bad)}
+#streak{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px}#streak b{display:block;font-size:22px}#streak .off b{filter:grayscale(1);opacity:.3}
+.food{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center}.food .chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:8px;text-align:center;font-size:13px}
+#dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+#dock nav{display:flex;background:var(--dock);border-radius:40px;padding:5px}
+#dock button{display:flex;align-items:center;gap:5px;border:0;background:none;color:#fff;border-radius:30px;padding:8px 10px;min-height:44px;font-size:13px}
+#dock nav button span{display:none}#dock button.primary{background:#fff;color:#17171a}#dock button.primary span{display:inline}
+#dock #fab{background:var(--acc);border-radius:50%;width:54px;height:54px;justify-content:center;flex:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<main>
+<header style="margin-bottom:12px"><p class="hi" id="hi"></p><div class="sub" style="margin:0">Tartsd a lendületet!</div></header><div id="strip"></div>
+<div class="nav">
+  <button id="prev" aria-label="Előző nap">‹</button>
+  <b id="dateLabel"></b>
+  <span><button id="today">Ma</button> <button id="next" aria-label="Következő nap">›</button></span>
+</div>
+<div id="vK">
+
+<section class="card" aria-live="polite">
+  <h2>⚡ Napi áttekintés</h2><div class="big" id="left"></div>
+  <p class="sub" id="leftSub"></p>
+  <div class="bar" id="kbar"><i></i></div>
+  <div class="macs"><div class="mac"><span style="color:var(--p);font-weight:700">Fehérje</span><div class="bar" id="pbar"><i style="background:var(--p)"></i></div><span id="pTxt"></span></div>
+  <div class="mac"><span style="color:var(--c);font-weight:700">Szénhidrát</span><div class="bar" id="cbar"><i style="background:var(--c)"></i></div><span id="cTxt"></span></div>
+  <div class="mac"><span style="color:var(--f);font-weight:700">Zsír</span><div class="bar" id="fbar"><i style="background:var(--f)"></i></div><span id="fTxt"></span></div>
+  </div><div class="mac"><span style="color:#C792EA;font-weight:700">Purin</span><div class="bar" id="ubar"><i></i></div><span id="uTxt"></span></div>
+  <div id="uList" style="margin-top:8px;font-size:13px"></div>
+  <p class="sub" style="margin:8px 0 0;font-size:13px">A purinértékeket a purintáblázatból számolom, ahol az étel szerepel benne, a többit becsülöm, ezek nem laborméréssel kapott adatok. A napi határt a Napi célok között állíthatod.</p>
+  <div id="uFill" hidden style="margin-top:10px"><button id="uFillBtn" type="button" style="width:100%"></button><div class="sub" id="uFillMsg" role="status" style="margin:6px 0 0"></div></div>
+</section>
+
+
+<section class="card" id="addCard">
+  <h2>Étel hozzáadása</h2>
+  <div class="form">
+    <div class="full" id="modeRow" style="display:flex;gap:8px"><button type="button" id="modeT" style="flex:1" aria-pressed="false">Beírom</button><button type="button" id="modeP" style="flex:1" aria-pressed="false">Fotózom</button></div>
+    <div class="full" id="mTbox" hidden><label for="name">Megnevezés</label><input id="name" placeholder="pl. rántotta 2 tojásból + 2 szelet toast kenyér" autocomplete="off"></div>
+    <div class="full" id="mPbox" hidden>
+      <div class="photo" id="photoBox" hidden>
+        <button type="button" id="photoBtn" style="width:100%">Kép feltöltése</button>
+        <input id="photoIn" type="file" accept="image/*" style="display:none">
+        <div class="sub" id="photoMsg" role="status" style="margin:0"></div>
+      </div>
+    </div>
+    <div class="full" id="actBox" hidden>
+      <div id="estBox" hidden><button id="est" type="button" style="width:100%">Kiszámolás</button><div class="sub" id="estMsg" role="status" style="margin:6px 0 0"></div></div>
+      <button class="primary" id="add" style="width:100%;margin-top:8px">Hozzáadás</button>
+    </div>
+    <div class="full" id="ftBox" hidden><label for="ftQ">Ételtáblázat (100 g-ra, kereshető)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="ftQ" type="search" autocomplete="off" placeholder="pl. csirkemell, rizs…"><select id="ftCat" aria-label="Kategória"></select></div><div id="ftSug" style="max-height:260px;overflow:auto"></div><div id="ftPick"></div><div id="ftPlate"></div><div class="sub" id="ftMsg" role="status" style="margin:6px 0 0"></div><div class="sub" style="font-size:12px;margin:6px 0 0">Az étel- és kategórialista a KalóriaBázis kalóriatáblázata alapján készült, az értékek tipikus referenciaadatok (a ~ jel közelítést jelent). Teljes táblázat: <a href="https://m.kaloriabazis.hu/kaloriatablazat" target="_blank" rel="noopener" style="color:var(--acc)">KalóriaBázis</a></div></div>
+    <div class="full res" hidden><label for="ing">Összetevők</label><input id="ing" readonly placeholder="A Kiszámolás tölti ki" autocomplete="off"></div>
+    <div class="full" hidden><label for="meal">Étkezés</label><select id="meal"><option>Első étkezés</option><option>Második étkezés</option><option>Harmadik étkezés</option><option>Negyedik étkezés</option><option>Ötödik étkezés</option><option>Hatodik étkezés</option></select></div>
+    <div class="res" hidden><label for="k">Kalória (kcal)</label><input id="k" readonly inputmode="decimal"></div>
+    <div class="res" hidden><label for="p">Fehérje (g)</label><input id="p" readonly inputmode="decimal"></div>
+    <div class="res" hidden><label for="c">Szénhidrát (g)</label><input id="c" readonly inputmode="decimal"></div>
+    <div class="res" hidden><label for="f">Zsír (g)</label><input id="f" readonly inputmode="decimal"></div>
+    <div class="full res" hidden><label for="u">Purin (mg)</label><input id="u" readonly inputmode="decimal" placeholder="A Kiszámolás tölti ki"></div>
+    <div class="full sub res" hidden style="margin:0">A Kiszámolás kitölti, ha az étel a táblázatban van, különben írd be kézzel.</div>
+  </div>
+</section>
+
+<section class="card"><h2>Napló</h2><div id="list"></div><div id="copyBox"></div></section>
+
+</div>
+<div id="vB" hidden>
+<section class="card"><h2>Blokk hozzáadása</h2>
+<button id="bBtn" class="primary" style="width:100%">Blokk fotózása / feltöltése</button>
+<input id="bIn" type="file" accept="image/*" style="display:none">
+<div class="sub" id="bMsg" role="status"></div>
+<div id="bNew"></div></section>
+<section class="card"><h2>Mentett blokkok</h2><div class="sub" id="bSum"></div><div id="bList"></div>
+<p class="sub">Árösszehasonlításhoz: <a href="https://arfigyelo.gvh.hu/" target="_blank" rel="noopener" style="color:var(--acc)">GVH Árfigyelő</a>. Ez az oldal nem tud más weboldalakat lekérni, ezért a chatben kérd Claude-tól: „hasonlítsd össze a legutóbbi blokkomat”.</p></section>
+</div>
+<div id="vE" hidden>
+<section class="card"><h2>Mozgás</h2>
+  <div class="form">
+    <div><label for="aSteps">Lépésszám</label><input id="aSteps" inputmode="numeric" placeholder="pl. 8500" autocomplete="off"></div>
+  </div>
+  <h3 style="margin:16px 0 8px;font-size:15px">Extra mozgás</h3>
+  <div class="form">
+    <div class="full"><label for="xName">Megnevezés</label><input id="xName" placeholder="pl. szobabicikli" autocomplete="off"></div>
+    <div class="full"><label for="xMin">Idő (perc)</label><input id="xMin" inputmode="numeric" placeholder="pl. 60" autocomplete="off"></div>
+    <div class="full sub" style="margin:0">Az elégetett kalóriát a megnevezésből, az időből és a testsúlyodból becslem.</div>
+    <div class="full"><button class="primary" id="xAdd" type="button" style="width:100%">Mozgás hozzáadása</button></div>
+  </div>
+  <div id="xList"></div><p class="sub" id="xMsg" role="status" style="margin:6px 0 0"></p>
+  <p class="sub" id="aSum" aria-live="polite" style="margin:12px 0 0"></p>
+  <p class="sub" id="aWeek" style="margin:8px 0 0"></p>
+  <p class="sub" style="margin:8px 0 0;font-size:13px">A becslés durva (±10–15%). A heti súlyváltozásod a pontosabb mérce: ha nem a célod szerint alakul, módosíts a célon.</p>
+</section>
+<section class="card"><h2>Edzés naplózása</h2>
+<div class="form">
+<div><label for="wkD">Dátum</label><input id="wkD" type="date"></div>
+<div><label for="wkT">Típus</label><select id="wkT"><option>PUSH</option><option>PULL</option><option>LEG</option></select></div>
+<div class="full"><label for="wkM">Edzés hossza (perc, üresen a sorozatokból becslem)</label><input id="wkM" inputmode="numeric" placeholder="pl. 75"></div>
+</div>
+<div id="wkX"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="wkPick" autocomplete="off" placeholder="Gyakorlat keresése vagy beírása…" style="flex:1;min-width:0"></div><div id="wkSug"></div>
+<p class="sub" style="font-size:13px">Sorozatok: ismétlés×kg szóközzel (10x30 10x40), vagy sorozat×ismétlés×kg (4x15x15).</p>
+<button class="primary" id="wkSave" type="button" style="width:100%">Edzés mentése</button>
+<button id="wkCancel" type="button" style="width:100%;margin-top:8px" hidden>Szerkesztés elvetése</button>
+<p class="sub" id="wkMsg" role="status" aria-live="polite"></p>
+</section>
+<section class="card"><h2>Korábbi edzések</h2><input id="wkQ" type="search" autocomplete="off" placeholder="Keresés: gyakorlat, típus, dátum…" style="margin-bottom:6px"><div id="wkList"></div></section>
+<datalist id="wkNames"></datalist>
+</div>
+<div id="vP" hidden><section class="card"><div class="big" id="wtot"></div><p class="sub">összesen az elmúlt 7 napban</p></section><section class="card"><h2>Az elmúlt 7 nap</h2><div class="week" id="week"></div><button id="allBtn" type="button" aria-expanded="false" style="width:100%;margin-top:12px">Összes korábbi nap</button><div id="allDays" hidden style="margin-top:8px;max-height:420px;overflow:auto"></div></section><section class="card"><h2>Heti cél sorozat</h2><p class="sub">Napok, amikor a kalóriacélod közelében voltál</p><div id="streak"></div></section>
+
+<section class="card"><h2>Leggyakoribb összetevők</h2>
+  <div style="display:flex;gap:8px;margin-bottom:8px"><button id="ingP30" type="button">Utolsó 30 nap</button><button id="ingPall" type="button">Mind</button></div>
+  <div id="ingTop" aria-live="polite"></div>
+</section>
+
+<section class="card"><h2>Vitaminok</h2>
+  <div id="vList"></div>
+  <details style="margin-top:10px;font-size:13px"><summary>Ételenként</summary><div id="vDet"></div></details>
+  <div id="vFill" hidden style="margin-top:10px"><button id="vFillBtn" type="button" style="width:100%">Hiányzó vitaminok újraszámolása</button></div>
+  <div class="sub" id="vMsg" role="status" style="margin:6px 0 0"></div>
+  <p class="sub" style="margin:8px 0 0;font-size:13px">Az ételekből származó vitaminok becsült értékek tipikus tápanyag-adatbázisok alapján, nem laborméréssel kapott adatok. A célok általános felnőtt férfi ajánlások. A multivitaminból és más kiegészítőkből jövő mennyiség nincs benne.</p>
+</section>
+
+<section class="card"><h2>Heti súlynapló</h2>
+  <div class="form">
+    <div><label for="wDate">Dátum</label><input id="wDate" type="date"></div>
+    <div><label for="wKg">Súly (kg)</label><input id="wKg" inputmode="decimal" placeholder="pl. 95,5"></div>
+    <div class="full"><button class="primary" id="wAdd" style="width:100%">Mérés mentése</button></div>
+  </div>
+  <p class="sub" id="wSum" aria-live="polite" style="margin-top:12px"></p>
+  <div id="wChart"></div>
+  <div id="wList"></div>
+  <p class="sub" style="margin-bottom:0">Mérj mindig hasonló körülmények között: ugyanaz a mérleg, ugyanaz a napszak.</p>
+</section>
+
+<section class="card"><details><summary>Napi célok</summary>
+  <div class="goal">
+    <div><label for="gk">Fix kalóriacél (ha nincs lépésszám megadva)</label><input id="gk" inputmode="numeric"></div>
+    <div><label for="gp">Fehérje (g)</label><input id="gp" inputmode="numeric"></div>
+    <div><label for="gc">Szénhidrát (g)</label><input id="gc" inputmode="numeric"></div>
+    <div><label for="gf">Zsír (g)</label><input id="gf" inputmode="numeric"></div>
+    <div><label for="gu">Purin (mg / nap)</label><input id="gu" inputmode="numeric"></div>
+    <div><label for="gs">Tervezett napi többlet (kcal)</label><input id="gs" inputmode="numeric"></div>
+  </div>
+  <p class="sub">A célok becslésen alapulnak (a megadott adataid alapján). A heti méréseid alapján finomítsd őket. Az adatok ebben a böngészőben tárolódnak.</p>
+</details></section>
+<section class="card" id="ioCard"><h2>Adatmentés</h2>
+<p class="sub">Az egész napló (étkezések, edzések, súly, bevásárlás) egy fájlba. A képminiatűrök nem kerülnek bele.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ioExp" type="button" class="primary" style="flex:1">Exportálás</button><button id="ioImp" type="button" style="flex:1">Importálás</button></div>
+<input id="ioFile" type="file" accept=".json,application/json" hidden>
+<p class="sub" id="ioMsg" role="status" aria-live="polite"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ioOk" type="button" class="primary" style="flex:1" hidden>Felülírom a jelenlegi adatokat</button><button id="ioNo" type="button" style="flex:1" hidden>Mégsem</button></div>
+<details style="margin-top:10px"><summary>Szöveges mentés (másolás / beillesztés)</summary>
+<textarea id="ioTxt" rows="6" spellcheck="false" style="width:100%;margin-top:8px;box-sizing:border-box;font:12px/1.4 monospace;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="ioGen" type="button" style="flex:1">Szöveg előállítása</button><button id="ioLoad" type="button" style="flex:1">Betöltés a szövegből</button></div></details>
+</section>
+</div><div id="vF" hidden><input id="fq" type="search" placeholder="Étel keresése…" aria-label="Étel keresése" style="margin-bottom:8px"><p class="sub" id="fmsg" role="status"></p><div id="foods"></div></div></main><div id="dock"><nav><button id="tabK" class="primary" aria-label="Kezdő"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Kezdő</span></button><button id="tabP" class="" aria-label="Haladás"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Haladás</span></button><button id="tabF" class="" aria-label="Ételek"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 01-18 0zM9 3v4M14 3v4"/></svg><span>Ételek</span></button><button id="tabE" class="" aria-label="Edzés"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/></svg><span>Edzés</span></button><button id="tabB" class="" aria-label="Bevásárlás"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 9V7a3 3 0 016 0v2"/></svg><span>Bevásárlás</span></button></nav><button id="fab" aria-label="Étel fotózása"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg></button></div>
+<script>
+(function(){
+var KEY="edzes-kaloria-public-v1";
+var S={goals:{k:2200,p:120,c:250,f:70},log:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.goals&&o.log)S=o}}catch(e){}
+if(!S.weights)S.weights={};
+if(!S.act)S.act={};var ref=null,tmr=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(ref){clearTimeout(tmr);tmr=setTimeout(function(){try{ref.set({json:JSON.stringify(S),t:Date.now()}).catch(function(){})}catch(e){}},400)}}
+function $(id){return document.getElementById(id)}
+function key(d){var m=d.getMonth()+1,n=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(n<10?"0":"")+n}
+var cur=new Date();cur.setHours(12,0,0,0);
+var MEALS=[];
+for(var mi=1;mi<=60;mi++)MEALS.push(mi+". étkezés");
+$("meal").innerHTML=MEALS.map(function(m){return "<option>"+m+"</option>"}).join("");
+var OLD={"Reggeli":MEALS[0],"Ebéd":MEALS[1],"Vacsora":MEALS[2],"Snack":MEALS[3],"Első étkezés":MEALS[0],"Második étkezés":MEALS[1],"Harmadik étkezés":MEALS[2],"Negyedik étkezés":MEALS[3],"Ötödik étkezés":MEALS[4],"Hatodik étkezés":MEALS[5]};
+function renum(a){a.forEach(function(e,i){e.meal=MEALS[Math.min(i,MEALS.length-1)]})}
+function migrate(){if(!S.goals.u)S.goals.u=400;Object.keys(S.log).forEach(function(k){var a=S.log[k]||[];a.forEach(function(e,i){if(OLD[e.meal])e.meal=OLD[e.meal];e._i=i});a.sort(function(x,y){return (MEALS.indexOf(x.meal)-MEALS.indexOf(y.meal))||(x._i-y._i)});a.forEach(function(e){delete e._i});renum(a)})}
+migrate();save();
+var editE=null,dr=null,tgt=null,estimator=null,ingEstimator=null,purEstimator=null,calcMeal=null;
+var thumbCol=null,pendingThumb=null,thCache={},emojiEstimator=null;
+var EMO=[[/pizza/,"🍕"],[/hamburger|burger/,"🍔"],[/turmix|shake|fehérjepor/,"🥤"],[/szendvics|toast|kenyér|szendvics|zsemle|kifli|lepény/,"🥪"],[/rántotta|tojás/,"🍳"],[/csirke|pulyka/,"🍗"],[/leves|gulyás/,"🍲"],[/főzelék|káposzta|tokány|pörkölt|paprikás/,"🥘"],[/tészta|spagetti|makaróni|szarvacska/,"🍝"],[/rizs|rizskása/,"🍚"],[/krumpli|burgonya|hasábburgonya/,"🥔"],[/banán/,"🍌"],[/alma|szilva|gyümölcs|körte|szőlő/,"🍎"],[/brokkoli/,"🥦"],[/saláta|zöldség/,"🥗"],[/sajt/,"🧀"],[/joghurt|tej|túró|kefir/,"🥛"],[/jerky|marha|steak|szelet|karaj|hús|darált|vagdalt|szalonna|párizsi|kolbász/,"🥩"],[/kávé|kapuccsino/,"☕"],[/süti|torta|keksz|csoki|fagyi/,"🍰"],[/mogyoró|dió|mandula|magok/,"🥜"]];
+function emoKw(n){n=String(n||"").toLowerCase();for(var i=0;i<EMO.length;i++)if(EMO[i][0].test(n))return EMO[i][1];return "🍽️"}
+function tid(e){return "th_"+String(e.id).replace(/\./g,"_")}
+function mkThumb(file){return new Promise(function(ok){try{var u=URL.createObjectURL(file),im=new Image();im.onload=function(){try{var s=Math.min(1,640/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.8))}catch(e){ok(null)}};im.onerror=function(){ok(null)};im.src=u}catch(e){ok(null)}})}
+function copyItems(items){
+  var kk=key(cur),a=S.log[kk]=S.log[kk]||[],base=usedMax(a)+1,names=[];
+  MEALS.forEach(function(m){if(items.some(function(e){return e.meal===m}))names.push(m)});
+  items.forEach(function(e){a.push({id:Date.now()+Math.random(),name:e.name,meal:MEALS[Math.min(base+names.indexOf(e.meal),MEALS.length-1)],k:e.k,p:e.p,c:e.c,f:e.f,u:e.u,ing:(e.ing||[]).slice()})});
+  save();render()
+}
+function renderCopy(){
+  var B=$("copyBox");B.innerHTML="";
+  var d=new Date(cur),src=null,sk="";
+  for(var i=1;i<=30;i++){d.setDate(d.getDate()-1);var k=key(d);if((S.log[k]||[]).length){src=S.log[k];sk=k;break}}
+  if(!src)return;
+  function mb(t,f,p){var b=document.createElement("button");b.textContent=t;b.style.cssText="text-align:left;white-space:normal";b.onclick=f;if(p)b.className="primary";return b}
+  var h=document.createElement("div");h.className="sub";h.style.margin="16px 0 8px";h.textContent="Másolás a legutóbbi napból ("+fd(sk)+")";B.appendChild(h);
+  var w=document.createElement("div");w.style.cssText="display:flex;flex-direction:column;gap:8px";
+  MEALS.forEach(function(m){
+    var it=src.filter(function(e){return e.meal===m});if(!it.length)return;
+    w.appendChild(mb(m+": "+it.map(function(e){return e.name||"Étel"}).join(", ")+" ("+r(totals(it).k)+" kcal)",function(){copyItems(it)}))
+  });
+  w.appendChild(mb("Az egész nap ("+r(totals(src).k)+" kcal)",function(){copyItems(src)},true));
+  B.appendChild(w)
+}
+function dayArr(){return S.log[key(cur)]||[]}
+var MET={sport:6,gym:5,both:5.5,other:4.5};
+function lastW(){var k=Object.keys(S.weights).sort();return k.length?S.weights[k[k.length-1]]:(S.profile?S.profile.w:75)}
+function expend(a){var w=lastW(),P=S.profile||{h:175,a:30,m:1},bmr=10*w+6.25*P.h-5*P.a+(P.m?5:-161),e=bmr*1.1+(a.s!=null?a.s:6000)*0.00047*w;if(a.t&&MET[a.t])e+=(MET[a.t]-1)*w*((a.m||60)/60);if(a.x)a.x.forEach(function(z){e+=z.k||0});return e}
+function dayK(k){var a=S.act[k];return(a&&(a.s!=null||a.t||(a.x&&a.x.length)))?Math.round(expend(a)+(S.goals.s||0)):S.goals.k}
+function setAct(f){var kk=key(cur),a=S.act[kk]=S.act[kk]||{};f(a);save();render()}
+$("aSteps").onchange=function(){var v=$("aSteps").value.trim();setAct(function(a){if(v==="")delete a.s;else a.s=Math.round(num(v))})};
+function renderX(ac){var L=$("xList");L.innerHTML="";(ac.x||[]).forEach(function(z,i){var d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--soft)";var a=document.createElement("span");a.style.cssText="min-width:0";a.textContent=z.n+(z.m?" · "+z.m+" perc":"");var b=document.createElement("span");b.style.cssText="display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums";var kc=document.createElement("span");kc.textContent=(z.e?"~":"")+r(z.k)+" kcal";var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","Törlés");x.onclick=function(){setAct(function(a2){a2.x.splice(i,1);if(!a2.x.length)delete a2.x})};b.appendChild(kc);b.appendChild(x);d.appendChild(a);d.appendChild(b);L.appendChild(d)})}
+$("xAdd").onclick=async function(){var n=$("xName").value.trim(),m=Math.round(num($("xMin").value)),b=$("xAdd");if(!n||!(m>0)){$("xMsg").textContent="Add meg a megnevezést és az időt (percben).";return}b.disabled=true;$("xMsg").textContent="Kalória becslése…";var k=0,w=lastW();try{if(window.moveEstimator){var rs=await window.moveEstimator(n,m,w);k=Math.round(num(rs&&rs.k))}}catch(e){}var fb=false;if(!(k>0)||k>3000){k=Math.round(4*w*m/60);fb=true}setAct(function(a){if(!a.x)a.x=[];a.x.push({n:n,m:m,k:k,e:1})});$("xName").value="";$("xMin").value="";$("xMsg").textContent=fb?"Átlagos intenzitással (kb. 4 MET) számoltam.":"";b.disabled=false};
+function usedMax(a){var mx=-1;a.forEach(function(e){var i=MEALS.indexOf(e.meal);if(i>mx)mx=i});return mx}
+function clearMarks(){document.body.classList.remove("dragging");document.querySelectorAll(".dt-a,.dt-b,.dt-h").forEach(function(x){x.classList.remove("dt-a","dt-b","dt-h")})}
+function handle(info,label){
+  var h=document.createElement("span");h.className="h";h.textContent="⠿";h.setAttribute("role","button");h.setAttribute("aria-label",label);
+  h.onpointerdown=function(ev){ev.preventDefault();try{h.setPointerCapture(ev.pointerId)}catch(x){}dr=info;tgt=null;document.body.classList.add("dragging")};
+  h.onpointermove=function(ev){if(dr!==info)return;hover(ev)};
+  h.onpointerup=function(){if(dr!==info)return;drop()};
+  h.onpointercancel=function(){clearMarks();dr=null;tgt=null};
+  return h
+}
+function hover(ev){
+  document.querySelectorAll(".dt-a,.dt-b,.dt-h").forEach(function(x){x.classList.remove("dt-a","dt-b","dt-h")});
+  var el=document.elementFromPoint(ev.clientX,ev.clientY),t=el&&el.closest?el.closest("[data-e],[data-m],#newMeal"):null;tgt=null;
+  if(t){var bb=t.getBoundingClientRect(),af=ev.clientY>bb.top+bb.height/2;tgt={el:t,after:af};t.classList.add(t._e?(af?"dt-a":"dt-b"):"dt-h")}
+  if(ev.clientY<70)window.scrollBy(0,-14);else if(ev.clientY>window.innerHeight-70)window.scrollBy(0,14)
+}
+function dropEntry(e,toMeal,rf,after){
+  var a=dayArr(),i=a.indexOf(e);if(i<0)return;a.splice(i,1);e.meal=toMeal;
+  var j=rf?a.indexOf(rf):a.findIndex(function(x){return x.meal===toMeal});
+  if(j<0)a.push(e);else a.splice(rf&&after?j+1:j,0,e);
+  save();render()
+}
+function dropGroup(m,tm){
+  var a=dayArr(),names=[];MEALS.forEach(function(x){if(a.some(function(e){return e.meal===x}))names.push(x)});
+  var fi=names.indexOf(m),ti=names.indexOf(tm);if(fi<0||ti<0||fi===ti)return;
+  names.splice(fi,1);names.splice(ti,0,m);
+  var map={};names.forEach(function(x,i){map[x]=MEALS[i]});
+  a.forEach(function(e){e.meal=map[e.meal]});
+  save();render()
+}
+function drop(){
+  var t=tgt&&tgt.el,af=tgt&&tgt.after,i=dr;clearMarks();dr=null;tgt=null;if(!t)return;
+  if(i.t==="e"){
+    if(t.id==="newMeal"){dropEntry(i.e,MEALS[Math.min(usedMax(dayArr().filter(function(x){return x!==i.e}))+1,MEALS.length-1)],null,false)}
+    else if(t._e){if(t._e!==i.e)dropEntry(i.e,t._e.meal,t._e,af)}
+    else if(t.getAttribute("data-m"))dropEntry(i.e,t.getAttribute("data-m"),null,false)
+  }else{
+    var tm=t._e?t._e.meal:t.getAttribute("data-m");if(tm&&tm!==i.m)dropGroup(i.m,tm)
+  }
+}
+var DN=["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
+var MN=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
+function num(v){v=parseFloat(String(v).replace(",","."));return isFinite(v)&&v>=0?v:0}
+function r(x){return Math.round(x)}
+function parseIng(s){
+  var t=String(s||""),pv;
+  do{pv=t;t=t.replace(/[\(\[][^\(\)\[\]]*[\)\]]/g,"")}while(t!==pv);
+  t=t.replace(/\d+(?:[.,]\d+)?\s*%/g,"");
+  var out=[],seen={};
+  t.split(/[,;\n]/).forEach(function(x){
+    x=x.replace(/[*:.]/g," ").replace(/\s+/g," ").trim().toLowerCase();
+    if(x&&x.length<60&&!seen[x]){seen[x]=1;out.push(x)}
+  });
+  return out
+}
+var ingAll=false,ingMore=false;
+$("ingP30").onclick=function(){ingAll=false;renderIng()};
+$("ingPall").onclick=function(){ingAll=true;renderIng()};
+function renderIng(){
+  var B=$("ingTop");B.innerHTML="";
+  $("ingP30").className=ingAll?"":"primary";$("ingPall").className=ingAll?"primary":"";
+  $("ingP30").setAttribute("aria-pressed",String(!ingAll));$("ingPall").setAttribute("aria-pressed",String(ingAll));
+  var lim=new Date();lim.setHours(12,0,0,0);lim.setDate(lim.getDate()-29);var lk=key(lim),cnt={},ents=0;
+  Object.keys(S.log).forEach(function(k){
+    if(!ingAll&&k<lk)return;
+    (S.log[k]||[]).forEach(function(e){
+      if(!e.ing||!e.ing.length)return;ents++;
+      e.ing.forEach(function(g){cnt[g]=(cnt[g]||0)+1})
+    })
+  });
+  var arr=Object.keys(cnt).map(function(g){return{g:g,n:cnt[g]}}).sort(function(a,b){return b.n-a.n||a.g.localeCompare(b.g,"hu")});var total=arr.length;if(!ingMore)arr=arr.slice(0,15);
+  if(!arr.length){var d=document.createElement("div");d.className="empty";d.textContent="Még nincs összetevő naplózva. Fotózz le egy csomagolást összetevőlistával, vagy írd be az összetevőket kézzel.";B.appendChild(d);return}
+  var mx=arr[0].n;
+  arr.forEach(function(x){
+    var row=document.createElement("div");row.className="ig";
+    var a=document.createElement("span");a.textContent=x.g.charAt(0).toUpperCase()+x.g.slice(1);
+    var bar=document.createElement("div");bar.className="bar";var i=document.createElement("i");i.style.width=(x.n/mx*100)+"%";bar.appendChild(i);
+    var c=document.createElement("span");c.textContent=x.n+"×";
+    row.appendChild(a);row.appendChild(bar);row.appendChild(c);B.appendChild(row)
+  });
+  var nt=document.createElement("p");nt.className="sub";nt.style.cssText="margin:10px 0 0;font-size:13px";nt.textContent=ents+" naplózott ételből, amelyhez van összetevő. A szám azt mutatja, hány bejegyzésben szerepelt az összetevő.";B.appendChild(nt);if(total>15){var mb=document.createElement("button");mb.type="button";mb.style.cssText="width:100%;margin-top:10px";mb.textContent=ingMore?"Csak a top 15":"Mutasd mind ("+total+")";mb.onclick=function(){ingMore=!ingMore;renderIng()};B.appendChild(mb)}
+}
+function totals(arr){var t={k:0,p:0,c:0,f:0,u:0};(arr||[]).forEach(function(e){t.k+=e.k;t.p+=e.p;t.c+=e.c;t.f+=e.f;t.u+=e.u||0});return t}
+function setBar(id,val,goal){var b=$(id),pct=goal>0?Math.min(100,val/goal*100):0;b.firstElementChild.style.width=pct+"%";b.classList.toggle("over",goal>0&&val>goal)}
+var VT=[["a","A-vitamin","µg",750],["c","C-vitamin","mg",110],["d","D-vitamin","µg",15],["e","E-vitamin","mg",13],["k","K-vitamin","µg",70],["b1","B1","mg",1.2],["b2","B2","mg",1.6],["b3","B3","mg",16],["b6","B6","mg",1.7],["b9","Folát","µg",330],["b12","B12","µg",4]];
+function vitTot(arr){var t={};VT.forEach(function(x){t[x[0]]=0});(arr||[]).forEach(function(e){if(e.v)VT.forEach(function(x){t[x[0]]+=Number(e.v[x[0]])||0})});return t}
+async function vitFill(arr){
+  if(window._vbusy||!window.vitEstimator)return;
+  var todo=arr.filter(function(e){return e.name&&!e.v&&!e.vf});if(!todo.length)return;
+  window._vbusy=true;
+  try{for(var i=0;i<todo.length;i++){var e=todo[i];
+    try{var rs=await window.vitEstimator(e.name+((e.ing&&e.ing.length)?" (összetevők: "+e.ing.join(", ")+")":""));
+      if(rs&&typeof rs==="object"){var v={};VT.forEach(function(x){v[x[0]]=Math.round((Number(rs[x[0]])||0)*10)/10});e.v=v}else e.vf=1}catch(er){e.vf=1}
+    save();render()}}
+  finally{window._vbusy=false;render()}
+}
+function renderVit(arr){
+  var box=$("vList");if(!box)return;
+  vitFill(arr);
+  var t=vitTot(arr),est=!!window.vitEstimator;box.innerHTML="";
+  VT.forEach(function(x){var val=t[x[0]],pct=Math.round(val/x[3]*100);
+    var d=document.createElement("div");d.className="mac";
+    var n=document.createElement("span");n.style.fontWeight="700";n.textContent=x[1];
+    var b=document.createElement("div");b.className="bar";var bi=document.createElement("i");bi.style.width=Math.min(100,pct)+"%";b.appendChild(bi);
+    var s=document.createElement("span");s.textContent=(Math.round(val*10)/10)+" / "+x[3]+" "+x[2];
+    d.appendChild(n);d.appendChild(b);d.appendChild(s);box.appendChild(d)});
+  var det=$("vDet");det.innerHTML="";
+  arr.filter(function(e){return e.v}).forEach(function(e){var d=document.createElement("div");d.style.cssText="padding:4px 0;border-top:1px solid var(--soft)";
+    var a=document.createElement("div");a.textContent=e.name;var m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:12px";
+    m.textContent=VT.map(function(x){return x[1].replace("-vitamin","")+" "+(e.v[x[0]]||0)+" "+x[2]}).join(" · ");d.appendChild(a);d.appendChild(m);det.appendChild(d)});
+  var pend=arr.filter(function(e){return e.name&&!e.v}),failed=pend.filter(function(e){return e.vf});
+  $("vMsg").textContent=window._vbusy?"Vitaminok számolása…":(failed.length?failed.length+" étel vitaminját nem sikerült kiszámolni.":(pend.length&&!est?"A vitaminbecslés most nem érhető el.":""));
+  $("vFill").hidden=!(est&&failed.length&&!window._vbusy);
+  $("vFillBtn").onclick=function(){arr.forEach(function(e){delete e.vf});vitFill(arr)}
+}
+function inGoal(v,t){var g=S.profile?S.profile.g:0;return g<0?v>=.85*t&&v<=t:g>0?v>=.9*t:v>=.9*t&&v<=1.1*t}
+function ui(){
+ var now=new Date(),H=now.getHours();$("hi").textContent=(H<10?"Jó reggelt!":H<18?"Szép napot!":"Jó estét!")+" 👋";
+ var s=$("strip");s.textContent="";for(var i=-3;i<=3;i++)(function(d){var b=document.createElement("button");b.innerHTML="<b>"+d.getDate()+"</b><small>"+DN[d.getDay()].slice(0,3)+"</small>";if(key(d)===key(cur))b.className="primary";b.onclick=function(){cur=d;render()};s.appendChild(b)})(new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+i));
+ var sum=0,st="";for(i=6;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=key(d),v=totals(S.log[k]).k;sum+=v;st+='<div class="'+(inGoal(v,dayK(k))?"":"off")+'"><b>🔥</b>'+DN[d.getDay()].slice(0,3)+"</div>"}
+ $("streak").innerHTML=st;$("wtot").innerHTML=r(sum).toLocaleString("hu-HU")+" <small>kcal</small>";foods()}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function foods(){var m={};Object.keys(S.log).sort().forEach(function(k){S.log[k].forEach(function(e){var n=String(e.name).trim().toLowerCase();m[n]={e:e,n:(m[n]?m[n].n:0)+1}})});
+ var q=$("fq").value.trim().toLowerCase(),B=$("foods");B.textContent="";
+ Object.keys(m).filter(function(n){return n.indexOf(q)>=0}).sort(function(a,b){return m[b].n-m[a].n}).slice(0,30).forEach(function(n){var x=m[n],e=x.e,d=document.createElement("div");d.className="card food";
+  d.innerHTML='<span style="font-size:28px">'+emoKw(e.name)+'</span><div><b>'+esc(e.name)+'</b><div class="sub" style="margin:0">'+r(e.k)+" kcal, "+x.n+'× naplózva</div></div><button class="primary" aria-label="Hozzáadás a kiválasztott naphoz">+</button><div class="chips">'+[["Fehérje",e.p],["Szénhidrát",e.c],["Zsír",e.f]].map(function(z){return"<div>"+z[0]+"<br><b>"+r(z[1])+" g</b></div>"}).join("")+"</div>";
+  d.querySelector("button").onclick=function(){var a=S.log[key(cur)]=S.log[key(cur)]||[],c=JSON.parse(JSON.stringify(e));c.id=Date.now()+Math.random();c.meal=MEALS[Math.min(usedMax(a)+1,MEALS.length-1)];a.push(c);$("fmsg").textContent="Hozzáadva ("+$("dateLabel").textContent+"): "+e.name;save();render()};B.appendChild(d)});
+ if(!B.firstChild)B.textContent="Itt jelennek meg a már naplózott ételeid."}
+function render(){
+queueMicrotask(ui);
+  var kk=key(cur),arr=S.log[kk]||[];renum(arr);var t=totals(arr),g=S.goals;
+  var tk=key(new Date());
+  $("dateLabel").textContent=(kk===tk?"Ma, ":"")+MN[cur.getMonth()]+" "+cur.getDate()+". ("+DN[cur.getDay()]+")";
+  var ac0=S.act[kk],isVar=!!(ac0&&(ac0.s!=null||ac0.t||(ac0.x&&ac0.x.length))),gk=dayK(kk);var left=gk-t.k;
+  $("left").innerHTML=r(Math.abs(left))+" <small>kcal "+(left>=0?"maradt":"a cél felett")+"</small>";
+  $("leftSub").textContent=r(t.k)+" kcal elfogyasztva a "+gk+" kcal-s mai célból"+(isVar?" (becsült felhasználás "+(g.s<0?"− ":"+ ")+Math.abs(g.s||0)+" kcal a mai lépésszám alapján)":" (fix cél: add meg a lépésszámot, és a cél ehhez igazodik)");
+  setBar("kbar",t.k,gk);setBar("pbar",t.p,g.p);setBar("cbar",t.c,g.c);setBar("fbar",t.f,g.f);setBar("ubar",t.u,g.u);
+  $("pTxt").textContent=r(t.p)+" / "+g.p+" g";$("cTxt").textContent=r(t.c)+" / "+g.c+" g";$("fTxt").textContent=r(t.f)+" / "+g.f+" g";$("uTxt").textContent=r(t.u)+" / "+g.u+" mg";
+  var UL=$("uList");UL.innerHTML="";
+  arr.filter(function(e){return e.u!=null&&e.u>0}).sort(function(a,b){return b.u-a.u}).forEach(function(e){
+    var d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--soft)";
+    var a=document.createElement("span");a.style.cssText="min-width:0";a.textContent=e.name+(e.us?" ("+({t:"táblázatból",b:"becsült",v:"táblázat + becsült",k:"kézi"})[e.us]+")":"");
+    var b=document.createElement("span");b.style.cssText="font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap";b.textContent=r(e.u)+" mg"+(t.u?" · "+Math.round(e.u/t.u*100)+"%":"");
+    d.appendChild(a);d.appendChild(b);UL.appendChild(d)});
+  var ac=S.act[kk]||{};$("aSteps").value=ac.s!=null?ac.s:"";renderX(ac);
+  if(ac.s!=null||ac.t||(ac.x&&ac.x.length)){var ex=expend(ac),bal=t.k-ex;$("aSum").textContent="Becsült napi energiafelhasználás: kb. "+r(ex)+" kcal"+(ac.s==null?" (lépésszám nélkül 6000 lépéssel számolva)":"")+"."+(t.k?" A mai bevitel ("+r(t.k)+" kcal) ehhez képest "+(bal>=0?"+":"")+r(bal)+" kcal.":"")}
+  else $("aSum").textContent="Írd be a lépésszámot, és kiszámolom a becsült napi energiafelhasználást.";
+  var miss=arr.filter(function(e){return e.u==null&&e.name}).length;
+  if(window._ud!==kk){window._ud=kk;$("uFillMsg").textContent=""}
+  renderVit(arr);
+  $("uFill").hidden=!purEstimator;$("uFillBtn").hidden=!miss;$("uFillBtn").textContent="Hiányzó purinértékek számolása ("+miss+" étel)";
+  var umx=-1;arr.forEach(function(e){var ui=MEALS.indexOf(e.meal);if(ui>umx)umx=ui});
+  var L=$("list");L.innerHTML="";
+  if(!arr.length){var d=document.createElement("div");d.className="empty";d.textContent="Még nincs bejegyzés erre a napra. Add hozzá az első ételt fent.";L.appendChild(d)}
+  MEALS.forEach(function(m){
+    var items=arr.filter(function(e){return e.meal===m});if(!items.length)return;
+    var h=document.createElement("div");h.className="meal";h.setAttribute("data-m",m);
+    var hl=document.createElement("span");hl.appendChild(document.createTextNode(m));
+    var hr=document.createElement("span");hr.textContent=r(totals(items).k)+" kcal";
+    h.appendChild(hl);h.appendChild(hr);L.appendChild(h);
+    items.forEach(function(e){
+      var row=document.createElement("div");row.className="row";row.setAttribute("data-e","1");row._e=e;
+      if(editE===e){
+        row.style.display="block";
+        row.innerHTML='<input class="en" aria-label="Megnevezés" placeholder="Megnevezés"><input class="ei" aria-label="Összetevők" placeholder="Összetevők, vesszővel elválasztva" style="margin-top:6px"><div class="eg"><input class="ek" inputmode="decimal" aria-label="Kalória" placeholder="kcal"><input class="ep" inputmode="decimal" aria-label="Fehérje" placeholder="F g"><input class="ec" inputmode="decimal" aria-label="Szénhidrát" placeholder="Sz g"><input class="ef" inputmode="decimal" aria-label="Zsír" placeholder="Zs g"></div><input class="eu" inputmode="decimal" aria-label="Purin (mg)" placeholder="Purin mg" style="margin-top:6px"><div class="ew" hidden style="margin-top:8px"><button class="ee" type="button" style="width:100%">Kalória és makrók számítása a leírásból</button><div class="sub em" role="status" style="margin:6px 0 0"></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="primary es">Mentés</button><button class="ex">Mégse</button></div>';
+        var q=function(c){return row.querySelector(c)};
+        q(".en").value=e.name||"";q(".ei").value=(e.ing||[]).join(", ");q(".ek").value=r(e.k);q(".ep").value=r(e.p);q(".ec").value=r(e.c);q(".ef").value=r(e.f);q(".eu").value=e.u!=null?r(e.u):"";
+        q(".es").onclick=async function(){e.name=q(".en").value.trim();var iv=q(".ei").value;if(!iv.trim()&&e.name&&ingEstimator){var sb=q(".es");sb.disabled=true;sb.textContent="Összetevők kiolvasása…";try{var ri=await ingEstimator(e.name);if(ri&&ri.ing)iv=Array.isArray(ri.ing)?ri.ing.join(", "):String(ri.ing)}catch(x){}}e.ing=parseIng(iv);e.k=num(q(".ek").value);e.p=num(q(".ep").value);e.c=num(q(".ec").value);e.f=num(q(".ef").value);var uv=q(".eu").value.trim();if(uv){var nu=num(uv);if(nu!==e.u)e.us=q(".eu").dataset.src||"k";e.u=nu}else{delete e.u;delete e.us}editE=null;save();render()};
+        q(".ex").onclick=function(){editE=null;render()};
+        if(estimator){q(".ew").hidden=false;var eeb=q(".ee"),emm=q(".em"),ebusy=false;
+          eeb.onclick=async function(){
+            var t=q(".en").value.trim();
+            if(!t){emm.textContent="Előbb írd be a megnevezést.";q(".en").focus();return}
+            if(ebusy)return;ebusy=true;eeb.disabled=true;emm.textContent="Számolás folyamatban…";
+            try{var res=await (calcMeal||estimator)(t);if(res.ing&&!q(".ei").value.trim())q(".ei").value=Array.isArray(res.ing)?res.ing.join(", "):String(res.ing);
+              q(".ek").value=r(num(res.k));q(".ep").value=r(num(res.p));q(".ec").value=r(num(res.c));q(".ef").value=r(num(res.f));if(res.u!=null){q(".eu").value=r(num(res.u));q(".eu").dataset.src=res.us||"b";q(".eu").oninput=function(){delete this.dataset.src}}
+              emm.textContent=(res.tbl?res.tbl:"Becslés: ")+(res.note?String(res.note)+" ":"")+"Ellenőrizd és szükség esetén javítsd az értékeket, mielőtt elmented.";
+            }catch(x){emm.textContent="Nem sikerült a számolás. Próbáld újra, vagy írd be kézzel az értékeket."}
+            finally{ebusy=false;eeb.disabled=false}
+          }}
+        L.appendChild(row);return
+      }
+      var l=document.createElement("div");l.style.flex="1";l.style.minWidth="0";
+      var n=document.createElement("div");n.textContent=e.name||"Étel";n.style.cssText="font-weight:700;font-size:16px;margin-bottom:2px";
+      var mm=document.createElement("div");mm.className="m";mm.textContent=r(e.k)+" kcal · F "+r(e.p)+" g · Sz "+r(e.c)+" g · Zs "+r(e.f)+" g"+(e.u!=null?" · Purin "+r(e.u)+" mg"+(e.us?" ("+({t:"táblázatból",b:"becsült",v:"táblázat + becsült",k:"kézi"})[e.us]+")":""):"");
+      l.appendChild(n);l.appendChild(mm);if(e.ing&&e.ing.length){var ig=document.createElement("div");ig.className="m ing";ig.textContent="Összetevők: "+e.ing.join(", ");l.appendChild(ig)}
+      var b=document.createElement("button");b.textContent="Törlés";b.setAttribute("aria-label","Törlés: "+(e.name||"Étel"));
+      b.onclick=function(){if(e.img&&thumbCol){try{thumbCol.doc(tid(e)).delete().catch(function(){})}catch(x){}}S.log[kk]=(S.log[kk]||[]).filter(function(x){return x.id!==e.id});save();render()};
+      var eb=document.createElement("button");eb.textContent="Szerkesztés";eb.setAttribute("aria-label","Szerkesztés: "+(e.name||"Étel"));
+      eb.onclick=function(){editE=e;render()};
+      var act=document.createElement("div");act.style.cssText="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px";
+      var sel=document.createElement("select");sel.setAttribute("aria-label","Étkezés módosítása: "+(e.name||"Étel"));sel.style.cssText="width:auto;min-height:32px;padding:3px 6px;font-size:13px";
+      MEALS.slice(0,Math.max(6,umx+2)).forEach(function(m2){var o=document.createElement("option");o.textContent=m2;if(m2===e.meal)o.selected=true;sel.appendChild(o)});
+      sel.onchange=function(){e.meal=sel.value;save();render()};
+      var bt=document.createElement("div");bt.className="bt";bt.style.cssText="display:flex;gap:8px;flex:1 1 100%";eb.style.cssText="flex:1;min-height:40px";b.style.cssText="flex:1;min-height:40px";bt.appendChild(eb);bt.appendChild(b);
+      act.appendChild(bt);
+      var mv=document.createElement("div");mv.style.cssText="display:flex;gap:6px;margin-left:auto";
+      var mk=function(t,d,lb){var b=document.createElement("button");b.textContent=t;b.setAttribute("aria-label",lb+": "+(e.name||"Étel"));b.style.cssText="padding:0;min-height:36px;width:40px;border-width:1px";var a=dayArr(),i=a.indexOf(e),j=i+d;if(j<0||j>=a.length){b.disabled=true;b.style.opacity=".35"}b.onclick=function(){var a2=dayArr(),i2=a2.indexOf(e),j2=i2+d;if(i2<0||j2<0||j2>=a2.length)return;a2.splice(i2,1);a2.splice(j2,0,e);save();render()};return b};
+      mv.appendChild(mk("▲",-1,"Feljebb"));mv.appendChild(mk("▼",1,"Lejjebb"));
+      var media;
+      if(e.img){media=document.createElement("img");media.alt="";media.style.cssText="width:100%;height:200px;object-fit:cover;display:block;margin-bottom:8px;border:1px solid var(--soft);background:var(--soft)";var tk2=tid(e);if(thCache[tk2])media.src=thCache[tk2];else{media.style.visibility="hidden";if(thumbCol){thumbCol.doc(tk2).get().then(function(sn){if(sn.exists){thCache[tk2]=sn.data().d;media.src=thCache[tk2];media.style.visibility=""}}).catch(function(){})}}}
+      else{media=document.createElement("div");media.setAttribute("aria-hidden","true");media.textContent=e.emo||emoKw(e.name);media.style.cssText="width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:64px;background:var(--soft);margin-bottom:8px"}
+      act.appendChild(mv);row.style.display="block";row.appendChild(media);
+      row.appendChild(l);row.appendChild(act);L.appendChild(row)
+    })
+  });
+  
+  var W=$("week");W.innerHTML="";var days=[],mx=g.k||1;
+  for(var i=6;i>=0;i--){var d=new Date(cur);d.setDate(d.getDate()-i);var k=key(d),tt=totals(S.log[k]).k;days.push({d:d,k:k,t:tt});if(tt>mx)mx=tt}
+  days.forEach(function(x){
+    var c=document.createElement("div");if(x.k===kk)c.className="sel";
+    var v=document.createElement("span");v.textContent=x.t?r(x.t):"–";
+    var bar=document.createElement("i");bar.style.height=(x.t/mx*80)+"px";if(x.t>dayK(x.k))bar.className="over";
+    var lb=document.createElement("span");lb.textContent=DN[x.d.getDay()].slice(0,2);
+    c.appendChild(v);c.appendChild(bar);c.appendChild(lb);W.appendChild(c)
+  });
+  var AD=$("allDays"),AB=$("allBtn");AD.innerHTML="";
+  if(!AB.onclick)AB.onclick=function(){var o=AD.hidden;AD.hidden=!o;AB.setAttribute("aria-expanded",String(o));AB.textContent=o?"Összes korábbi nap elrejtése":"Összes korábbi nap"};
+  var ak=Object.keys(S.log).filter(function(k){return S.log[k]&&S.log[k].length}).sort().reverse();
+  if(!ak.length){var em=document.createElement("p");em.className="sub";em.textContent="Még nincs naplózott nap.";AD.appendChild(em)}
+  ak.forEach(function(k){var t=totals(S.log[k]),d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--soft);font-variant-numeric:tabular-nums";
+    var a=document.createElement("span");a.textContent=fd(k);
+    var b=document.createElement("span");b.style.cssText="text-align:right";var kc=document.createElement("b");kc.textContent=r(t.k)+" kcal";if(t.k>dayK(k))kc.style.color="var(--bad)";
+    var m=document.createElement("span");m.className="sub";m.style.cssText="display:block;font-size:12px;margin:0";m.textContent="F "+r(t.p)+" · Sz "+r(t.c)+" · Zs "+r(t.f)+" g";
+    b.appendChild(kc);b.appendChild(m);d.appendChild(a);d.appendChild(b);AD.appendChild(d)});
+  var sc=0,si=0,se=0;days.forEach(function(x){var a2=S.act[x.k];if(x.t>0&&a2&&a2.s!=null){sc++;si+=x.t;se+=expend(a2)}});
+  $("aWeek").textContent=sc>=3?"Az elmúlt 7 napból "+sc+" napra van bevitel és lépésszám: átlagosan "+r(si/sc)+" kcal bevitel, kb. "+r(se/sc)+" kcal becsült felhasználás, vagyis átlag "+(si>=se?"+":"")+r((si-se)/sc)+" kcal/nap többlet.":"";
+  $("gk").value=g.k;$("gp").value=g.p;$("gc").value=g.c;$("gf").value=g.f;$("gu").value=g.u;$("gs").value=g.s||0;
+  renderW();autoMeal();renderCopy();renderIng()
+}
+$("add").onclick=async function(){
+  var p=num($("p").value),c=num($("c").value),f=num($("f").value),k=num($("k").value);
+  if(!$("k").value.trim())k=p*4+c*4+f*9;
+  if(!k&&!p&&!c&&!f){var em=$("estMsg");if(em)em.textContent=$("name").value.trim()?"Előbb nyomd meg a Kiszámolás gombot.":"Előbb írd be, mit ettél.";return}
+  var nm0=$("name").value.trim();
+  if(!$("ing").value.trim()&&nm0&&ingEstimator){var ab=$("add"),ot=ab.textContent;ab.disabled=true;ab.textContent="Összetevők kiolvasása…";try{var ri=await ingEstimator(nm0);if(ri&&ri.ing)$("ing").value=Array.isArray(ri.ing)?ri.ing.join(", "):String(ri.ing)}catch(x){}ab.disabled=false;ab.textContent=ot}
+  var uIn=$("u").value.trim(),uVal=uIn?num(uIn):null;var uSrc=uIn?((window._usrc&&window._usrc.v===uIn)?window._usrc.s:"k"):null;
+  if(uVal==null&&nm0&&purEstimator){var ab2=$("add"),ot2=ab2.textContent;ab2.disabled=true;ab2.textContent="Purin számolása…";try{var ing0=$("ing").value.trim(),rp=await (window.purCalc?window.purCalc(nm0,ing0):purEstimator(nm0+(ing0?" (összetevők: "+ing0+")":"")));if(rp&&rp.u!=null){uVal=r(num(rp.u));uSrc=rp.src||"b"}}catch(x){}ab2.disabled=false;ab2.textContent=ot2}
+  var kk=key(cur);(S.log[kk]=S.log[kk]||[]).push({id:Date.now()+Math.random(),name:$("name").value.trim(),meal:MEALS[Math.min((S.log[kk]||[]).length,MEALS.length-1)],k:k,p:p,c:c,f:f,ing:parseIng($("ing").value)});if(uVal!=null){var le=S.log[kk][S.log[kk].length-1];le.u=uVal;if(uSrc)le.us=uSrc}
+  var ne=S.log[kk][S.log[kk].length-1];if(pendingThumb&&thumbCol){ne.img=1;thCache[tid(ne)]=pendingThumb;try{thumbCol.doc(tid(ne)).set({d:pendingThumb}).catch(function(){})}catch(x){}}if(!ne.img){ne.emo=emoKw(ne.name);if(emojiEstimator&&ne.name){var nn=ne;emojiEstimator(ne.name).then(function(rr){var em=rr&&rr.emoji?String(rr.emoji).trim():"";if(em&&em.length<=8){nn.emo=em;save();render()}}).catch(function(){})}}pendingThumb=null;
+  window._usrc=null;save();["name","ing","k","p","c","f","u"].forEach(function(i){$(i).value=""});["estMsg","photoMsg"].forEach(function(i){var el=$(i);if(el)el.textContent=""});if(ftReset)ftReset();mealTouched=false;if(window.__modeUI)window.__modeUI.reset();render()
+};
+var uBusy=false;
+$("uFillBtn").onclick=async function(){
+  if(uBusy||!purEstimator)return;
+  var todo=dayArr().filter(function(e){return e.u==null&&e.name});
+  if(!todo.length)return;
+  uBusy=true;var ub=$("uFillBtn"),um=$("uFillMsg"),done=0,fail=0;ub.disabled=true;
+  for(var i=0;i<todo.length;i++){
+    um.textContent="Számolás: "+(i+1)+" / "+todo.length;
+    var e=todo[i];
+    try{var rp=await (window.purCalc?window.purCalc(e.name,(e.ing&&e.ing.length)?e.ing.join(", "):""):purEstimator(e.name+((e.ing&&e.ing.length)?" (összetevők: "+e.ing.join(", ")+")":"")));if(rp&&rp.u!=null){e.u=r(num(rp.u));e.us=rp.src||"b";done++}else fail++}catch(x){fail++}
+  }
+  uBusy=false;ub.disabled=false;save();render();
+  um.textContent=done+" étel purinértéke kiszámolva"+(fail?", "+fail+" nem sikerült":"")+". Becslések, szükség esetén javítsd a Szerkesztés gombbal."
+};
+["gk","gp","gc","gf","gu","gs"].forEach(function(id){$(id).onchange=function(){
+  var m={gk:"k",gp:"p",gc:"c",gf:"f",gu:"u",gs:"s"}[id],v=id==="gs"?parseFloat($(id).value):num($(id).value);if(v>0||id==="gs"&&isFinite(v))S.goals[m]=r(v);save();render()}});
+function fm(x,n){return x.toFixed(n).replace(".",",")}
+function fd(k){return k.replace(/-/g,". ")+"."}
+function renderW(){
+  var keys=Object.keys(S.weights).sort(),L=$("wList"),C=$("wChart"),sm=$("wSum");
+  L.innerHTML="";C.innerHTML="";
+  if(!keys.length){sm.textContent="";var d0=document.createElement("div");d0.className="empty";d0.textContent="Még nincs mérés. Írd be fent az első súlyodat.";L.appendChild(d0);return}
+  var last=keys[keys.length-1],t="Legutóbbi mérés: "+fm(S.weights[last],1)+" kg.";
+  if(keys.length>1){
+    var pk=keys[keys.length-2],dd=(new Date(last)-new Date(pk))/864e5,df=S.weights[last]-S.weights[pk];
+    t+=" Az előző méréshez képest "+(df>0?"+":"")+fm(df,1)+" kg";
+    if(dd>0){var wk=df/dd*7;t+=", ez heti "+(wk>0?"+":"")+fm(wk,2)+" kg ütem"}
+    t+="."
+  }
+  sm.textContent=t;
+  var ks=keys.slice(-12),vals=ks.map(function(k){return S.weights[k]});
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);if(mx-mn<1){mn-=.5;mx+=.5}
+  var W=360,H=150,pl=20,pr=20,pt=18,pb=26;
+  function X(i){return ks.length===1?W/2:pl+i*(W-pl-pr)/(ks.length-1)}
+  function Y(v){return pt+(mx-v)/(mx-mn)*(H-pt-pb)}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="A súlyod alakulása" style="width:100%;height:auto;display:block">';
+  if(ks.length>1)s+='<polyline fill="none" stroke-width="3" style="stroke:var(--acc)" points="'+ks.map(function(k,i){return X(i).toFixed(1)+","+Y(vals[i]).toFixed(1)}).join(" ")+'"/>';
+  ks.forEach(function(k,i){
+    s+='<circle r="4" cx="'+X(i).toFixed(1)+'" cy="'+Y(vals[i]).toFixed(1)+'" style="fill:var(--acc)"/>';
+    s+='<text text-anchor="middle" font-size="11" x="'+X(i).toFixed(1)+'" y="'+(Y(vals[i])-8).toFixed(1)+'" style="fill:var(--ink)">'+fm(vals[i],1)+'</text>';
+    s+='<text text-anchor="middle" font-size="10" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" style="fill:var(--mute)">'+k.slice(5).replace("-",".")+'.</text>'
+  });
+  C.innerHTML=s+'</svg>';
+  var rev=keys.slice().reverse();
+  rev.forEach(function(k,i){
+    var row=document.createElement("div");row.className="row";
+    var l=document.createElement("div"),a=document.createElement("div"),m=document.createElement("div");m.className="m";
+    a.textContent=fm(S.weights[k],1)+" kg";
+    var nx=rev[i+1];
+    m.textContent=fd(k)+(nx?" · "+(S.weights[k]-S.weights[nx]>0?"+":"")+fm(S.weights[k]-S.weights[nx],1)+" kg az előzőhöz képest":"");
+    l.appendChild(a);l.appendChild(m);
+    var b=document.createElement("button");b.textContent="Törlés";b.setAttribute("aria-label","Mérés törlése: "+fd(k));
+    b.onclick=function(){delete S.weights[k];save();renderW()};
+    row.appendChild(l);row.appendChild(b);L.appendChild(row)
+  })
+}
+$("wDate").value=key(new Date());
+$("wAdd").onclick=function(){
+  var v=num($("wKg").value),d=$("wDate").value;
+  if(!d||v<20||v>400){$("wKg").focus();return}
+  S.weights[d]=Math.round(v*10)/10;save();$("wKg").value="";renderW()
+};
+var mealTouched=false;
+function autoMeal(){if(mealTouched)return;var arr=S.log[key(cur)]||[],mx=-1;arr.forEach(function(e){var i=MEALS.indexOf(e.meal);if(i>mx)mx=i});$("meal").value=MEALS[Math.min(mx+1,MEALS.length-1)]}
+var ftReset=null,ftLookup=null,ftSmart=null;
+(function(){
+var C={g:"Gabona, mag",p:"Pékáru, tészta",z:"Zöldség",m:"Gomba",y:"Gyümölcs",o:"Olaj, zsiradék",h:"Hús",f:"Hal",t:"Tejtermék",s:"Sajt",e:"Tojás",i:"Ital",d:"Édesítő",k:"Készétel"};
+var F=[
+["zabpehely","","g",372,13.5,59,7,55,0],["rizs","fehér, nyers","g",358,7,79,0.6,20,0],["rizs","fehér, főtt","g",130,2.7,28,0.3,8,0],["barnarizs","főtt","g",123,2.7,25,1,15,0],["bulgur","főtt","g",83,3.1,14,0.2,null,0],["kuszkusz","főtt","g",112,3.8,23,0.2,null,0],["quinoa","főtt","g",120,4.4,19,1.9,null,0],["hajdina","főtt","g",92,3.4,17.5,0.6,null,0],["köles","főtt","g",119,3.5,23.7,1,null,0],["lencse","főtt","g",116,9,12,0.4,127,0],["liszt","fehér","g",350,10,72,1,null,0],["dió","","g",654,15,7,65,25,0],["mandula","","g",579,21,9,50,37,0],["kesudió","","g",553,18,27,44,null,0],["földimogyoró","pörkölt","g",585,24,13,50,79,0],["mogyoróvaj","","g",588,25,14,50,null,0],["tökmag","","g",559,30,11,49,null,0],["mák","","g",525,18,9,42,null,0],
+["fehér kenyér","","p",265,9,46,3.3,null,0],["toast kenyér","","p",265,8,49,3.3,null,1],["rozskenyér","","p",259,8.5,43,3.3,null,0],["teljes kiőrlésű kenyér","","p",247,13,35,3.4,null,0],["zsemle","","p",280,9,53,2.5,null,1],["kifli","","p",300,9,55,4,null,1],["tészta","nyers, száraz","p",360,13,72,1.5,null,0],["tészta","főtt","p",158,5.8,29,0.9,null,0],
+["burgonya","nyers","z",77,2,15.5,0.1,18,0],["burgonya","főtt","z",80,2,17,0.1,18,0],["édesburgonya","főtt","z",90,2,17.5,0.2,null,0],["sárgarépa","","z",41,0.9,7,0.2,17,0],["paradicsom","","z",18,0.9,2.7,0.2,11,0],["uborka","","z",15,0.7,3,0.1,7,0],["paprika","","z",27,1,4,0.3,null,0],["brokkoli","nyers","z",34,2.8,4,0.4,70,0],["karfiol","","z",25,1.9,3,0.3,51,0],["cukkini","","z",17,1.2,2.1,0.3,null,0],["spenót","nyers","z",23,2.9,1.4,0.4,57,0],["saláta","fejes","z",15,1.4,1.6,0.2,13,0],["vöröshagyma","","z",40,1.1,7.6,0.1,13,0],["káposzta","","z",25,1.3,3.5,0.1,null,0],["savanyú káposzta","","z",19,0.9,1.4,0.1,null,0],["cékla","","z",43,1.6,6.8,0.2,null,0],["sütőtök","","z",26,1,6,0.1,null,0],["zöldbab","","z",31,1.8,4.3,0.2,null,0],["kukorica","főtt","z",96,3.4,19,1.5,null,0],["avokádó","","z",160,2,1.8,15,19,0],
+["gomba","champignon","m",22,3.1,2.3,0.3,58,0],
+["banán","","y",89,1.1,20,0.3,null,0],["alma","","y",52,0.3,11.4,0.2,null,0],["narancs","","y",47,0.9,9.4,0.1,null,0],["mandarin","","y",53,0.8,11.5,0.3,null,0],["körte","","y",57,0.4,12,0.1,null,0],["szőlő","","y",69,0.7,17,0.2,null,0],["eper","","y",32,0.7,5.7,0.3,null,0],["málna","","y",52,1.2,5.4,0.7,null,0],["áfonya","","y",57,0.7,12,0.3,null,0],["görögdinnye","","y",30,0.6,7.5,0.2,null,0],["sárgadinnye","","y",34,0.8,8,0.2,null,0],["őszibarack","","y",39,0.9,8,0.3,null,0],["kiwi","","y",61,1.1,11.7,0.5,null,0],["ananász","","y",50,0.5,11.7,0.1,null,0],["cseresznye","","y",63,1.1,13.9,0.2,null,0],["szilva","","y",46,0.7,10,0.3,null,0],
+["olívaolaj","","o",884,0,0,100,0,0],["napraforgóolaj","","o",884,0,0,100,0,0],["vaj","","o",717,0.9,0.1,81,0,0],["kókuszzsír","","o",862,0,0,100,0,0],
+["csirkemell","nyers","h",110,23,0,1.2,175,0],["csirkemell","sült, natúr","h",165,31,0,3.6,175,0],["csirkecomb","bőr nélkül, sült","h",179,25,0,8.2,130,0],["csirkemáj","nyers","h",119,17,0.7,4.8,313,0],["pulykamell","nyers","h",114,24,0,1.5,130,0],["marhahús","darált, nyers","h",176,20,0,10,110,0],["marhahús","sovány, nyers","h",130,21,0,5,110,1],["sertéskaraj","nyers","h",143,21,0,6,120,0],["sonka","általános","h",120,19,1,4,130,1],["csirkemell sonka","","h",105,17,2,3,null,1],["virsli","","h",260,12,2,23,null,1],["bacon","sült","h",541,37,1.4,42,null,0],
+["lazac","nyers","f",208,20,0,13,170,0],["tonhal","konzerv, levében","f",116,26,0,0.8,150,0],["szardínia","olajban","f",208,25,0,11.5,345,0],
+["tej","2,8%","t",57,3.3,4.7,2.8,1,0],["tej","1,5%","t",46,3.4,4.8,1.5,1,0],["natúr joghurt","","t",61,3.5,4.7,3.3,8,0],["túró","sovány","t",90,17,3,0.5,8,1],["tejföl","20%","t",205,3,3.5,20,null,1],
+["trappista sajt","","s",340,26,1,26,15,1],["mozzarella","","s",250,18,1,19,null,1],
+["tojás","egész, nyers","e",143,12.6,0.7,9.5,5,0],["tojás","főtt","e",155,12.6,1.1,10.6,5,0],["tojásfehérje","","e",52,10.9,0.7,0.2,4,0],
+["kóla","","i",42,0,10.6,0,0,0],["narancslé","100%","i",45,0.7,10,0.2,null,0],["sör","világos","i",43,0.5,3.6,0,null,0],
+["méz","","d",304,0.3,82,0,0,0],["kristálycukor","","d",387,0,100,0,0,0],
+["pizza","általános","k",270,11,33,10,null,1],["palacsinta","üres","k",190,6,26,7,null,1],["lángos","","k",300,7,38,13,null,1],["sajtos pogácsa","","k",440,11,40,26,null,1],["hasábburgonya","olajban sült","k",312,3.4,37,15,null,1]
+];
+function fnz(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function dn(x){return x[0]+(x[1]?" ("+x[1]+")":"")}
+function ln(x){return (x[8]?"~":"")+x[3]+" kcal / 100 g"}
+var cs=$("ftCat"),plate=[],sel=null,aN=null,aI=null,aU=null;
+cs.innerHTML='<option value="">Összes kategória</option>'+Object.keys(C).map(function(k){return '<option value="'+k+'">'+C[k]+'</option>'}).join("");
+function mk(t,fn,box){var b=document.createElement("button");b.type="button";b.style.cssText="display:block;width:100%;text-align:left;white-space:normal;margin-top:6px";b.textContent=t;b.onclick=fn;box.appendChild(b)}
+function show(){
+  var B=$("ftSug");B.textContent="";
+  var q=fnz($("ftQ").value.trim()).split(/\s+/).filter(Boolean),c=cs.value;
+  if(!q.length&&!c)return;
+  function rank(x){return q.length&&fnz(x[0]).indexOf(q[0])===0?0:1}
+  var res=F.filter(function(x){if(c&&x[2]!==c)return false;var h=fnz(dn(x));return q.every(function(t){return h.indexOf(t)>=0})});
+  res.sort(function(a,b){return rank(a)-rank(b)||dn(a).localeCompare(dn(b),"hu")});
+  if(!res.length){var d=document.createElement("div");d.className="sub";d.textContent="Nincs találat. Írd be kézzel, vagy használd a leírásból számolást.";B.appendChild(d);return}
+  res.slice(0,40).forEach(function(x){mk(dn(x)+" · "+ln(x),function(){pick(x)},B)})
+}
+function pick(x){
+  sel=x;var P=$("ftPick");P.textContent="";
+  var t=document.createElement("div");t.style.cssText="margin-top:10px;font-weight:700";t.textContent=dn(x);
+  var s=document.createElement("div");s.className="sub";s.style.margin="2px 0 6px";s.textContent="100 g: "+ln(x)+", fehérje "+x[4]+" g, szénhidrát "+x[5]+" g, zsír "+x[6]+" g"+(x[7]!=null?", purin "+x[7]+" mg":"");
+  var l=document.createElement("label");l.setAttribute("for","ftG");l.textContent="Mennyiség (g)";
+  var g=document.createElement("input");g.id="ftG";g.setAttribute("inputmode","decimal");g.value="100";g.setAttribute("autocomplete","off");
+  var b=document.createElement("button");b.type="button";b.className="primary";b.style.cssText="width:100%;margin-top:8px";b.textContent="Hozzáadás a tányérhoz";b.onclick=addP;
+  g.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();addP()}};
+  [t,s,l,g,b].forEach(function(n){P.appendChild(n)});
+  $("ftSug").textContent="";g.focus();g.select()
+}
+function addP(){
+  var g=num($("ftG")?$("ftG").value:"");
+  if(!sel||!g){$("ftMsg").textContent="Adj meg egy mennyiséget grammban.";return}
+  plate.push({x:sel,g:g});sel=null;$("ftPick").textContent="";$("ftQ").value="";$("ftSug").textContent="";
+  apply();$("ftMsg").textContent="A tányér értékei bekerültek az űrlapba. Adhatsz hozzá további összetevőt, vagy nyomd meg a Hozzáadás gombot."
+}
+function renderPlate(){
+  var L=$("ftPlate");L.textContent="";
+  plate.forEach(function(e,i){
+    var d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--soft)";
+    var a=document.createElement("span");a.style.cssText="min-width:0";a.textContent=dn(e.x)+" · "+r(e.g)+" g";
+    var b=document.createElement("span");b.style.cssText="display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums";
+    var kc=document.createElement("span");kc.textContent=r(e.x[3]*e.g/100)+" kcal";
+    var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","Törlés");x.onclick=function(){plate.splice(i,1);apply()};
+    b.appendChild(kc);b.appendChild(x);d.appendChild(a);d.appendChild(b);L.appendChild(d)
+  })
+}
+function apply(){
+  var k=0,p=0,c=0,f=0,u=0,allU=true,nm=[],ig=[];
+  plate.forEach(function(e){var m=e.g/100;k+=e.x[3]*m;p+=e.x[4]*m;c+=e.x[5]*m;f+=e.x[6]*m;if(e.x[7]==null)allU=false;else u+=e.x[7]*m;nm.push(dn(e.x)+" "+r(e.g)+" g");if(ig.indexOf(e.x[0])<0)ig.push(e.x[0])});
+  renderPlate();
+  var nE=$("name"),iE=$("ing"),uE=$("u"),n=nm.join(" + "),i=ig.join(", ");
+  if(!plate.length){
+    ["k","p","c","f"].forEach(function(id){$(id).value=""});
+    if(nE.value===aN)nE.value="";if(iE.value===aI)iE.value="";if(uE.value===aU)uE.value="";
+    aN=aI=aU=null;return
+  }
+  $("k").value=r(k);$("p").value=r(p);$("c").value=r(c);$("f").value=r(f);
+  if(!nE.value.trim()||nE.value===aN){nE.value=n;aN=n}
+  if(!iE.value.trim()||iE.value===aI){iE.value=i;aI=i}
+  if(allU){if(!uE.value.trim()||uE.value===aU){aU=String(r(u));uE.value=aU}}
+  else if(uE.value===aU){uE.value="";aU=null}
+}
+var AL=[["zab","zabpehely"],["toast","toast kenyér"],["kenyér","toast kenyér"],["olaj","napraforgóolaj"],["joghurt","natúr joghurt"],["sajt","trappista sajt"]];
+var PW={"tojás":60,"banán":120,"alma":180,"narancs":130,"mandarin":80,"körte":170,"kiwi":75,"őszibarack":150,"szilva":40,"paradicsom":120,"paprika":150,"uborka":150,"sárgarépa":70,"burgonya":150,"avokádó":150,"cékla":100,"vöröshagyma":100,"cukkini":200,"zsemle":50,"kifli":50,"toast kenyér":28,"fehér kenyér":35,"rozskenyér":35,"teljes kiőrlésű kenyér":35,"virsli":50,"sajtos pogácsa":25,"pizza":110,"palacsinta":60,"lángos":200,"sonka":20,"csirkemell sonka":20,"trappista sajt":20,"tojásfehérje":33};
+var NM=null;
+var QW=/^(fél|egy|két|kettő|három|négy|g|gr|gramm|kg|dkg|dag|ml|dl|cl|l|liter|ek|tk|evőkanál|teáskanál|kanál|bögre|szelet|szelete|db|darab|szem|csomag)$/;
+function isQ(t){return (/\d/.test(t)&&t.indexOf("%")<0)||QW.test(t)}
+function isF(t){var w=fnz(t).replace(/[^a-z0-9]/g,"");if(!w)return false;return NM.some(function(c){return c.t.some(function(x){return wm(w,x)})})||AL.some(function(a){return wm(w,fnz(a[0]))})}
+var MOD=/^(főtt|nyers|sült|sütött|párolt|grillezett|natúr|száraz|füstölt|rántott|light|házi|friss|vágott|reszelt|fagyasztott)$/;
+function unk(p,qF){var Q=[],W=[],pend=[];p.forEach(function(t){if(isQ(t))Q.push(t);else if(MOD.test(t))pend.push(t);else{W.push(pend.concat([t]));pend=[]}});if(pend.length){if(W.length)W[W.length-1]=W[W.length-1].concat(pend);else W.push(pend)}
+  if(!W.length)return [p.join(" ")];
+  var ix=qF?0:W.length-1;W[ix]=qF?Q.concat(W[ix]):W[ix].concat(Q);return W.map(function(w){return w.join(" ")})}
+function mt(x,y){var a=fnz(x).replace(/[^a-z0-9]/g,""),b=fnz(y).replace(/[^a-z0-9]/g,"");return NM.some(function(c){return c.t.length>1&&c.t.some(function(t){return wm(a,t)})&&c.t.some(function(t){return wm(b,t)})})}
+function splitSeg(sg){
+  var T=sg.trim().split(/\s+/);if(T.length<2)return [sg];
+  var qF=isQ(T[0]),P=[],cur=[];
+  for(var i=0;i<T.length;i++){var t=T[i];
+    if(qF){if(isQ(t)&&cur.length&&!isQ(cur[cur.length-1])){P.push(cur);cur=[]}cur.push(t)}
+    else{cur.push(t);if(isQ(t)&&i+1<T.length&&!isQ(T[i+1])&&cur.some(function(x){return !isQ(x)})){P.push(cur);cur=[]}}
+  }
+  if(cur.length)P.push(cur);
+  var out=[];
+  P.forEach(function(p){
+    var fi=[];p.forEach(function(t,i){if(!isQ(t)&&isF(t))fi.push(i)});
+    if(!fi.length){out.push.apply(out,unk(p,qF));return}
+    if(qF){
+      var cuts=[];for(var j=1;j<fi.length;j++){var ca=fi[j-1],cb=fi[j];if(mt(p[ca],p[cb]))continue;var cs0=cb;while(cs0>ca+1&&MOD.test(p[cs0-1]))cs0--;cuts.push(cs0)}
+      if(cuts.length){var pv=0;cuts.forEach(function(c){out.push(p.slice(pv,c).join(" "));pv=c});var pv2=pv;p=p.slice(pv2);fi=fi.filter(function(i){return i>=pv2}).map(function(i){return i-pv2})}
+      var last=fi[fi.length-1],m=last+1;while(m<p.length&&MOD.test(fnz(p[m])===p[m]?p[m]:p[m]))m++;
+      out.push(p.slice(0,m).join(" "));if(m<p.length)out.push.apply(out,unk(p.slice(m),true))
+    }else{
+      var k=fi[0];while(k>0&&MOD.test(p[k-1]))k--;
+      if(k>0)out.push.apply(out,unk(p.slice(0,k),false));out.push(p.slice(k).join(" "))
+    }
+  });
+  return out
+}
+function splitSegOld(sg){
+  var T=sg.trim().split(/\s+/);if(T.length<3)return [sg];
+  var fi=[];T.forEach(function(t,i){if(!isQ(t)&&isF(t))fi.push(i)});
+  if(fi.length<2)return [sg];
+  var qFirst=false;for(var a=0;a<fi[0];a++){if(isQ(T[a]))qFirst=true}
+  var cuts=[];
+  for(var n=0;n+1<fi.length;n++){
+    var i=fi[n],j=fi[n+1],cut=-1;
+    if(qFirst){var k=j;while(k-1>i&&!isQ(T[k-1])&&!isF(T[k-1]))k--;var e=k;while(k-1>i&&isQ(T[k-1]))k--;if(k<e)cut=k}
+    else{var k2=i+1;while(k2<j&&isQ(T[k2]))k2++;if(k2>i+1&&k2<=j)cut=k2}
+    if(cut>0)cuts.push(cut)
+  }
+  if(!cuts.length)return [sg];
+  var out=[],st=0;cuts.forEach(function(c){out.push(T.slice(st,c).join(" "));st=c});out.push(T.slice(st).join(" "));
+  return out
+}
+function wm(w,t){return w.indexOf(t)===0&&w.length-t.length<=4}
+ftLookup=function(text){
+  var out={k:0,p:0,c:0,f:0,u:0,uOk:true,uT:[],uMiss:[],lines:[],ing:[],rest:[],def:false,items:[]};
+  if(!NM){NM=[];var seen={};F.forEach(function(x){if(!seen[x[0]]){seen[x[0]]=1;NM.push({name:x[0],t:fnz(x[0]).split(" ")})}})}
+  var segs=String(text||"").toLowerCase().split(/\s*\+\s*|\s*;\s*|,\s+|\s+(?:és|meg|plusz|valamint)\s+/).filter(function(s){return /[a-záéíóöőúüű]/.test(s)});
+  segs=segs.reduce(function(a,sg){return a.concat(splitSeg(sg))},[]);
+  segs.forEach(function(seg){
+    var s=seg.trim(),nn=fnz(s),n=nn.replace(/\d+(?:[.,]\d+)?\s*%/g," "),words=n.split(/[^a-z0-9]+/).filter(Boolean),best=null,bs=0;
+    NM.forEach(function(c){if(c.t.every(function(t){return words.some(function(w){return wm(w,t)})})){var sc=c.t.join("").length;if(sc>bs){bs=sc;best=c.name}}});
+    AL.forEach(function(a){var t=fnz(a[0]);if(t.length>bs&&words.some(function(w){return wm(w,t)})){bs=t.length;best=a[1]}});
+    if(!best){out.rest.push(s);return}
+    var E=F.filter(function(x){return x[0]===best}),vi=E[0],bsc=-1;
+    E.forEach(function(x){var c=0;(x[1]||"").split(/,\s+/).filter(Boolean).forEach(function(q){if(nn.indexOf(fnz(q))>=0)c++});if(c>bsc){bsc=c;vi=x}});
+    var s2=" "+s.replace(/\d+(?:[.,]\d+)?\s*%/g," ")+" ";
+    s2=s2.replace(/ fél /g," 0.5 ").replace(/ egy /g," 1 ").replace(/ két | kettő /g," 2 ").replace(/ három /g," 3 ").replace(/ négy /g," 4 ");
+    var g=null,m,pw=PW[best],def=false;
+    if((m=s2.match(/(\d+(?:[.,]\d+)?)\s*(kg|dkg|dag|gramm|gr|g|ml|dl|cl|liter|l)(?![a-záéíóöőúüű])/))){
+      g=num(m[1])*({kg:1000,dkg:10,dag:10,gramm:1,gr:1,g:1,ml:1,dl:100,cl:10,liter:1000,l:1000})[m[2]]
+    }else if((m=s2.match(/(?:^|\s)(\d+(?:[.,]\d+)?)?\s*(evőkanál|ek|teáskanál|tk|kanál)(?![a-záéíóöőúüű])/))){
+      g=(m[1]?num(m[1]):1)*(/^(evőkanál|ek)$/.test(m[2])?15:/^(teáskanál|tk)$/.test(m[2])?5:15)
+    }else if((m=s2.match(/(\d+(?:[.,]\d+)?)\s*bögre/))){
+      g=num(m[1])*(best==="rizs"?125:250)
+    }else if((m=s2.match(/(\d+(?:[.,]\d+)?)\s*(szelet|szelete|db|darab|szem|csomag)?/))){
+      var cnt=num(m[1]);
+      if(pw&&(m[2]||cnt<30))g=cnt*pw;else g=cnt
+    }
+    if(!g){if(pw)g=pw;else g=100;def=true;out.def=true}
+    var q=g/100;
+    out.k+=vi[3]*q;out.p+=vi[4]*q;out.c+=vi[5]*q;out.f+=vi[6]*q;
+    if(vi[7]==null){out.uOk=false;out.uMiss.push(dn(vi)+" "+r(g)+" g")}else{out.u+=vi[7]*q;out.uT.push(dn(vi))}
+    out.lines.push(dn(vi)+" "+r(g)+" g"+(def?" (mennyiség nélkül így vettem)":""));
+    out.items.push({seg:s,dn:dn(vi),line:dn(vi)+" "+r(g)+" g"+(def?" (mennyiség nélkül így vettem)":""),k:vi[3]*q,p:vi[4]*q,c:vi[5]*q,f:vi[6]*q,u:vi[7]==null?null:vi[7]*q,um:dn(vi)+" "+r(g)+" g",ing:vi[0]});
+    if(out.ing.indexOf(vi[0])<0)out.ing.push(vi[0])
+  });
+  return out
+};
+ftReset=function(){plate=[];sel=null;aN=aI=aU=null;$("ftQ").value="";cs.value="";["ftSug","ftPick","ftPlate","ftMsg"].forEach(function(id){$(id).textContent=""})};
+$("ftQ").oninput=show;cs.onchange=show;
+})();
+$("meal").onchange=function(){mealTouched=true};
+$("prev").onclick=function(){mealTouched=false;cur.setDate(cur.getDate()-1);render()};
+$("next").onclick=function(){mealTouched=false;cur.setDate(cur.getDate()+1);render()};
+$("today").onclick=function(){mealTouched=false;cur=new Date();cur.setHours(12,0,0,0);render()};
+render();
+var modeUI=(function(){
+  var mode=null;
+  function R(show){show=show||!window.claude;var a=document.querySelectorAll(".res");for(var i=0;i<a.length;i++)a[i].hidden=!show}
+  function set(m){
+    if(m===mode)return;
+    mode=m;pendingThumb=null;window._usrc=null;
+    ["name","ing","k","p","c","f","u"].forEach(function(i){$(i).value=""});
+    ["estMsg","photoMsg"].forEach(function(i){var e=$(i);if(e)e.textContent=""});
+    if(ftReset)ftReset();
+    R(false);
+    $("modeT").className=m==="t"?"primary":"";$("modeP").className=m==="p"?"primary":"";
+    $("modeT").setAttribute("aria-pressed",m==="t");$("modeP").setAttribute("aria-pressed",m==="p");
+    $("mTbox").hidden=m!=="t";$("mPbox").hidden=m!=="p";$("actBox").hidden=m!=="t";
+    if(m==="t")$("name").focus()
+  }
+  $("modeT").onclick=function(){set("t")};
+  $("modeP").onclick=function(){set("p")};
+  return {
+    res:R,
+    photoOk:function(){$("mTbox").hidden=false;$("actBox").hidden=false;R(true)},
+    reset:function(){R(false);if(mode==="p"){$("mTbox").hidden=true;$("actBox").hidden=true}}
+  }
+})();
+window.__modeUI=modeUI;
+if(!window.claude){$("modeT").click();$("modeRow").style.display="none";$("estBox").hidden=false;modeUI.res(true);
+["k","p","c","f","u"].forEach(function(i){$(i).readOnly=false;$(i).placeholder=""});
+$("est").onclick=function(){var L=ftLookup($("name").value),M=$("estMsg");if(!L.lines.length){M.textContent="Nincs a táblázatban, írd be kézzel az értékeket.";return}["k","p","c","f","u"].forEach(function(i){$(i).value=Math.round(L[i])});$("ing").value=L.ing.join(", ");M.textContent=L.rest.length?"Ezt kézzel add hozzá, nincs a táblázatban: "+L.rest.join(", "):"Az ételtáblázatból számolva."}}
+(async function(){
+  if(!window.claude||!claude.use)return;
+  var sample,lim,box=$("photoBox"),inp=$("photoIn"),msg=$("photoMsg"),row=$("permRow");
+  var perms=null;try{perms=await claude.use("permissions")}catch(e){}
+  async function initSample(){
+    try{sample=await claude.use("sample");if(!sample)return false;lim=await sample.limits();if(!lim||!lim.images)return false}catch(e){return false}
+    if(lim.images.mediaTypes&&lim.images.mediaTypes.length)inp.setAttribute("accept",lim.images.mediaTypes.join(","));
+    return true;
+  }
+  box.hidden=false;
+  await initSample();
+  $("photoBtn").onclick=function(){if(!busy)inp.click()};
+  var PROMPT="Egy kalóriaszámláló app kapja ezt a fotót egy ételről vagy egy élelmiszer-csomagolásról. "+
+    "Ha tápértéktáblázat látszik, olvasd ki belőle az értékeket. Ha a táblázat 100 g-ra vonatkozik, és a csomagoláson látszik a teljes tömeg (pl. 480 g), szorozd fel az értékeket a teljes tömegre (érték × tömeg / 100), vagyis a teljes csomag értékeit add meg, és a note mezőben írd le röviden a számítást. Ha a teljes tömeg nem látszik, a 100 g-ra vonatkozó értékeket add meg, és ezt jelezd a note mezőben. Ha a táblázat adagra vonatkozik, a feltüntetett adag értékeit add meg, és ezt is jelezd. "+
+    "Ha étel látszik, becsüld meg az egész látható adag értékeit. "+
+    "Ha a csomagoláson összetevőlista látszik, másold ki az összetevőket az ing mezőbe az összetevőlista sorrendjében, vesszővel elválasztva, kisbetűkkel, százalékok és zárójeles részletezés nélkül. Ha nincs összetevőlista, de étel látszik, add meg a fő nyersanyagait ugyanígy (pl. tojás, kenyér, vaj). "+
+    "Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat és kódblokk nélkül, ebben a formában: "+
+    '{"name":"rövid magyar megnevezés","k":kcal szám,"p":fehérje grammban,"c":szénhidrát grammban,"f":zsír grammban,"ing":"összetevők vesszővel elválasztva","u":teljes purintartalom mg-ban,"note":"egy rövid mondat: mit látsz és mekkora adagot feltételeztél"}. '+
+    "Az értékek egész számok legyenek. A u mező a teljes látható adag összes purintartalma milligrammban (tipikus tápanyag-adatbázis értékek alapján becsüld).";
+  var busy=false;
+  inp.onchange=async function(){
+    var file=inp.files&&inp.files[0];if(!file||busy)return;
+    if(!sample){
+      if(perms){try{await perms.request(["sample"])}catch(e){}}
+      if(!(await initSample())){msg.textContent=perms?"A fotóelemzéshez engedély kell. Tölts fel újra képet, és engedélyezd a felugró ablakban.":"Ebben a nézetben nem érhető el a fotóelemzés. Nyisd meg az oldalt a Claude appban vagy a claude.ai-on.";inp.value="";return}
+    }
+    busy=true;inp.disabled=true;msg.textContent="Elemzés folyamatban…";$("estMsg").textContent="";
+    var hint="";
+    try{
+      var res=await sample.json(PROMPT+(hint?" A felhasználó megjegyzése: "+hint:""),{images:[file],cache:false});
+      pendingThumb=await mkThumb(file);
+      if(res.name)$("name").value=String(res.name);
+      $("ing").value=Array.isArray(res.ing)?res.ing.join(", "):String(res.ing||"");if(res.u!=null){$("u").value=r(num(res.u));window._usrc={v:String(r(num(res.u))),s:"b"}}
+      $("k").value=r(num(res.k));$("p").value=r(num(res.p));$("c").value=r(num(res.c));$("f").value=r(num(res.f));
+      window.__modeUI&&window.__modeUI.photoOk();
+      msg.textContent="";
+    }catch(e){
+      var c=e&&e.code,m={not_granted:"A fotóelemzéshez engedélyezned kell, hogy az oldal használja a Claude-ot.",rate_limited:"Túl sok kérés vagy elfogyott a keret. Próbáld meg később.",image_rejected:"Ezt a képet nem tudtam feldolgozni. Próbálj másikat.",invalid_json:"Nem sikerült értelmezni a választ. Próbáld újra.",refused:"Ezt a képet nem tudtam elemezni. Próbálj másikat.",images_unavailable:"Ebben a nézetben nem küldhető fotó."};
+      msg.textContent=m[c]||"Nem sikerült az elemzés. Próbáld újra, vagy írd be kézzel az értékeket.";
+    }finally{busy=false;inp.disabled=false;inp.value=""}
+  };
+})();
+(async function(){
+  if(!window.claude||!claude.use)return;
+  var sample;
+  try{sample=await claude.use("sample");if(!sample)return}catch(e){return}
+  var box=$("estBox"),btn=$("est"),msg=$("estMsg"),busy=false;
+  estimator=function(t){return sample.json(P+t,{cache:false})};
+  var VP="Egy kalóriaszámláló app ételtáblázat-találatait ellenőrzöd. Minden tételnél megkapod a felhasználó leírásának egy részletét (leiras) és az ételtáblázat egy sorát (tabla). Döntsd el, hogy a táblázati sor tényleg ugyanazt az ételt jelenti-e, mint a leírás. Ha a leírás márkás, késztermék vagy összetett étel, ami nem azonos a táblázati nyersanyaggal (pl. a túró Rudi csokival bevont édesség, nem túró; a gyümölcsjoghurt nem sima joghurt), akkor false. Ha ugyanaz az alapétel (a főzési mód, jelző vagy mennyiség nem számít), akkor true. Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat nélkül, a tételek sorrendjében: {\"ok\":[true,false]}. A tételek: ";
+  ftSmart=async function(t){
+    var L=ftLookup?ftLookup(t):null;
+    if(!L||!L.items||!L.items.length)return L;
+    try{
+      var q=await sample.json(VP+JSON.stringify(L.items.map(function(x){return {leiras:x.seg,tabla:x.dn}})),{cache:false});
+      var ok=q&&Array.isArray(q.ok)?q.ok:null;
+      if(!ok||ok.length!==L.items.length||ok.every(function(v){return v!==false}))return L;
+      var o={k:0,p:0,c:0,f:0,u:0,uOk:true,uT:[],uMiss:[],lines:[],ing:[],rest:L.rest.slice(),def:L.def,items:[]};
+      L.items.forEach(function(x,i){
+        if(ok[i]===false){o.rest.push(x.seg);return}
+        o.k+=x.k;o.p+=x.p;o.c+=x.c;o.f+=x.f;
+        if(x.u==null){o.uOk=false;o.uMiss.push(x.um)}else{o.u+=x.u;o.uT.push(x.dn)}
+        o.lines.push(x.line);if(o.ing.indexOf(x.ing)<0)o.ing.push(x.ing);o.items.push(x)
+      });
+      return o
+    }catch(e){return L}
+  };
+  var PI="Egy kalóriaszámláló app kap egy rövid magyar leírást arról, mit evett a felhasználó. Add meg az étel összetevőit, vagyis a benne lévő nyersanyagokat, élelmiszereket. Ha a leírás nem sorol fel mindent, de az ételhez általában kell (pl. rántotta: tojás, olaj vagy vaj), vedd hozzá. Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat és kódblokk nélkül, ebben a formában: "+'{"ing":"összetevők vesszővel elválasztva, kisbetűkkel, mennyiségek nélkül"}. A leírás: ';
+  ingEstimator=function(t){return sample.json(PI+t,{cache:false})};
+  purEstimator=function(t){return sample.json("Egy kalóriaszámláló app kap egy étel megnevezését (és esetleg összetevőit). Becsüld meg az egész leírt étel összes purintartalmát milligrammban, tipikus tápanyag-adatbázis értékek alapján (pl. belsőségek, szardínia, hering, sörélesztő nagyon magas; tojás, tej, sajt, rizs, kenyér alacsony). Ha nincs megadva tömeg, számolj átlagos adaggal. Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat nélkül: "+'{"u":purin mg-ban egész számként}. Az étel: '+t,{cache:false})};
+  window.vitEstimator=function(t){return sample.json("Egy kalóriaszámláló app kap egy étel megnevezését (és esetleg összetevőit). Becsüld meg az egész leírt étel összes vitamintartalmát, tipikus tápanyag-adatbázis értékek alapján. Ha nincs megadva tömeg, számolj átlagos adaggal. Mértékegységek: a = A-vitamin µg RAE, c = C-vitamin mg, d = D-vitamin µg, e = E-vitamin mg, k = K-vitamin µg, b1 = B1 mg, b2 = B2 mg, b3 = B3 (niacin) mg, b6 = B6 mg, b9 = folát µg DFE, b12 = B12 µg. Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat nélkül, számértékekkel: "+'{"a":0,"c":0,"d":0,"e":0,"k":0,"b1":0,"b2":0,"b3":0,"b6":0,"b9":0,"b12":0}. Az étel: '+t,{cache:false})};
+  render();
+  window.purCalc=async function(name,ing){
+    var L=ftSmart?await ftSmart(name):(ftLookup?ftLookup(name):null),has=!!(L&&L.lines.length);
+    if(!has){var rp=await purEstimator(name+(ing?" (összetevők: "+ing+")":""));return {u:rp&&rp.u!=null?r(num(rp.u)):null,src:"b"}}
+    var u=L.u,est=L.uMiss.concat(L.rest);
+    if(est.length){var rp2=await purEstimator(est.join(" + "));if(rp2&&rp2.u!=null)u+=num(rp2.u);else return {u:null}}
+    return {u:r(u),src:est.length?(L.uT.length?"v":"b"):"t"}
+  };
+  window.moveEstimator=function(n,m,w){return sample.json("Egy kalória- és edzésnapló app kap egy mozgásformát, annak időtartamát percben és a felhasználó testsúlyát. Becsüld meg, mennyi kalóriát égetett el a felhasználó ezzel a mozgással a nyugalmi anyagcseréjén felül (vagyis csak a többletet, a MET-érték mínusz 1 alapján), a testsúlyt és a típusos intenzitást figyelembe véve. Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat nélkül: "+'{"k":kcal egész számként}. Mozgás: '+n+', idő: '+m+' perc, testsúly: '+Math.round(w)+' kg.',{cache:false})};
+  emojiEstimator=function(t){return sample.json("Válassz egyetlen emojit, ami a legjobban illik erre az ételre: "+t+'. Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat nélkül: {"emoji":"🍳"}',{cache:false})};
+  box.hidden=false;
+  var P="Egy kalóriaszámláló app kap egy rövid magyar leírást arról, mit evett a felhasználó. Becsüld meg a teljes leírt mennyiség kalória- és makróértékeit. "+
+    "Ha nincs megadva tömeg, számolj átlagos mérettel (pl. 1 tojás kb. 60 g, 1 szelet toast kenyér kb. 28 g). "+
+    "Ha a leírás nem említi a főzéshez használt zsiradékot, de az ételhez általában kell (pl. rántotta, sülés), számolj 1 teáskanálnyi olajjal vagy vajjal. "+
+    "Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat és kódblokk nélkül, ebben a formában: "+
+    '{"k":kcal szám,"p":fehérje grammban,"c":szénhidrát grammban,"f":zsír grammban,"ing":"főbb összetevők vesszővel elválasztva, kisbetűkkel","u":purin mg-ban,"note":"egy rövid mondat: milyen mennyiségekkel és feltételezésekkel számoltál"}. '+
+    "Az értékek egész számok legyenek. A u mező az egész leírt mennyiség összes purintartalma milligrammban (tipikus tápanyag-adatbázis értékek alapján becsüld, pl. belsőségek, szardínia, hering, sörélesztő nagyon magas; tojás, tej, sajt, rizs, kenyér alacsony). A leírás: ";
+  calcMeal=async function(t){
+    var L=ftSmart?await ftSmart(t):(ftLookup?ftLookup(t):null),has=!!(L&&L.lines.length),res;
+    if(has&&!L.rest.length){res={k:L.k,p:L.p,c:L.c,f:L.f,u:L.uMiss.length?null:L.u,ing:L.ing.join(", "),note:""}}
+    else{res=await sample.json(P+(has?L.rest.join(" + "):t),{cache:false});
+      if(has){res.k=num(res.k)+L.k;res.p=num(res.p)+L.p;res.c=num(res.c)+L.c;res.f=num(res.f)+L.f;res.u=res.u!=null?num(res.u)+L.u:null;var ri=Array.isArray(res.ing)?res.ing.join(", "):String(res.ing||"");res.ing=L.ing.join(", ")+(ri?", "+ri:"");res.note="Nem volt a táblázatban, ezt becsültem: "+L.rest.join(", ")+(res.note?" ("+res.note+")":"")+"."}}
+    if(has&&L.uMiss.length&&purEstimator&&(res.u!=null||!L.rest.length)){try{var rq=await purEstimator(L.uMiss.join(" + "));if(rq&&rq.u!=null)res.u=(res.u!=null?num(res.u):L.u)+num(rq.u);else res.u=null}catch(x){res.u=null}}
+    if(has){var pe=L.uMiss.concat(L.rest);res.tbl="Kalóriatáblázatból: "+L.lines.join(", ")+". Purin: "+(L.uT.length?"táblázatból ("+L.uT.join(", ")+")":"")+(L.uT.length&&pe.length?", ":"")+(pe.length?"becsült ("+pe.join(", ")+")":"")+". ";res.us=(L.uT.length&&!L.uMiss.length&&!L.rest.length)?"t":(L.uT.length?"v":"b")}
+    return res};
+  btn.onclick=async function(){
+    var t=$("name").value.trim();
+    if(!t){msg.textContent="Előbb írd be fent, mit ettél.";$("name").focus();return}
+    if(busy)return;
+    busy=true;btn.disabled=true;msg.textContent="Számolás folyamatban…";$("photoMsg").textContent="";
+    try{
+      var L=ftSmart?await ftSmart(t):(ftLookup?ftLookup(t):null),has=!!(L&&L.lines.length),res;
+      if(has&&!L.rest.length){res={k:L.k,p:L.p,c:L.c,f:L.f,u:L.uMiss.length?null:L.u,ing:L.ing.join(", "),note:""}}
+      else{
+        res=await sample.json(P+(has?L.rest.join(" + "):t),{cache:false});
+        if(has){res.k=num(res.k)+L.k;res.p=num(res.p)+L.p;res.c=num(res.c)+L.c;res.f=num(res.f)+L.f;res.u=res.u!=null?num(res.u)+L.u:null;var ri=Array.isArray(res.ing)?res.ing.join(", "):String(res.ing||"");res.ing=L.ing.join(", ")+(ri?", "+ri:"");res.note="Nem volt a táblázatban, ezt becsültem: "+L.rest.join(", ")+(res.note?" ("+res.note+")":"")+"."}
+      }
+      if(has&&L.uMiss.length&&purEstimator&&(res.u!=null||!L.rest.length)){try{var rq=await purEstimator(L.uMiss.join(" + "));if(rq&&rq.u!=null)res.u=(res.u!=null?num(res.u):L.u)+num(rq.u);else res.u=null}catch(x){res.u=null}}
+      if(has){res.tbl="Kalóriatáblázatból: "+L.lines.join(", ")+". ";var pe=L.uMiss.concat(L.rest);res.tbl+="Purin: "+(L.uT.length?"táblázatból ("+L.uT.join(", ")+")":"")+(L.uT.length&&pe.length?", ":"")+(pe.length?"becsült ("+pe.join(", ")+")":"")+". "}
+      if(res.ing&&!$("ing").value.trim())$("ing").value=Array.isArray(res.ing)?res.ing.join(", "):String(res.ing);if(res.u!=null){$("u").value=r(num(res.u));window._usrc={v:String(r(num(res.u))),s:(has?((L.uT.length&&!L.uMiss.length&&!L.rest.length)?"t":(L.uT.length?"v":"b")):"b")}}else window._usrc=null;
+      $("k").value=r(num(res.k));$("p").value=r(num(res.p));$("c").value=r(num(res.c));$("f").value=r(num(res.f));
+      window.__modeUI&&window.__modeUI.res(true);
+      msg.textContent=(res.tbl?res.tbl:"Becslés: ")+(res.note?String(res.note)+" ":"")+"Ellenőrizd és szükség esetén javítsd az értékeket, mielőtt hozzáadod.";
+    }catch(e){
+      var c=e&&e.code,m={not_granted:"A számításhoz engedélyezned kell, hogy az oldal használja a Claude-ot.",rate_limited:"Túl sok kérés vagy elfogyott a keret. Próbáld meg később.",invalid_json:"Nem sikerült értelmezni a választ. Próbáld újra.",refused:"Ezt a leírást nem tudtam feldolgozni. Fogalmazd meg másképp."};
+      msg.textContent=m[c]||"Nem sikerült a számítás. Próbáld újra, vagy írd be kézzel az értékeket.";
+    }finally{busy=false;btn.disabled=false}
+  };
+})();
+(async function(){
+  if(!window.claude||!claude.use)return;
+  try{
+    var user=await claude.use("user"),db=await claude.use("db");
+    if(!user||!db)return;
+    var id=await user.id();if(!id)return;
+    thumbCol=db.collection("data/users/"+id);
+    var r0=db.collection("data/users/"+id).doc("state"),snap=await r0.get();
+    if(snap.exists){
+      var d=snap.data(),o=d&&d.json?JSON.parse(d.json):null;
+      if(o&&o.goals&&o.log){S=o;migrate();if(!S.wk)S.wk=[];if(!S.weights)S.weights={};if(!S.act)S.act={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+    }else{await r0.set({json:JSON.stringify(S),t:Date.now()})}
+    ref=r0;
+  }catch(e){}
+})();
+window.__kio={get:function(){return S},set:function(o){S=o;migrate();if(!S.wk)S.wk=[];if(!S.weights)S.weights={};if(!S.act)S.act={};save();render()}};
+(function(){
+if(!S.wk)S.wk=[];
+var eid=null,lastS={};
+$("fq").oninput=foods;$("tabP").onclick=function(){tab("p")};$("tabF").onclick=function(){tab("f")};
+$("fab").onclick=function(){tab(false);$("modeP").click();if(!$("photoBox").hidden)$("photoBtn").click();$("addCard").scrollIntoView()};
+function tab(e){var t=e==="f"?4:e==="p"?3:e==="b"?2:e?1:0;["vK","vE","vB","vP","vF"].forEach(function(n,i){$(n).hidden=i!==t});["tabK","tabE","tabB","tabP","tabF"].forEach(function(n,i){$(n).className=i===t?"primary":""});$("strip").hidden=t===1||t===2;if(t===1)wrender();window.scrollTo(0,0)}
+$("tabK").onclick=function(){tab(false)};$("tabE").onclick=function(){tab(true)};$("tabB").onclick=function(){tab("b")};
+function pf(s){return parseFloat(String(s).replace(",","."))}
+function parse(t){var o=[],bad=false;String(t||"").toLowerCase().replace(/kg|×/g,function(m){return m==="×"?"x":" "}).split(/[\s,;]+/).forEach(function(x){if(!x)return;var p=x.split("x").map(pf);if(p.length<2||p.length>3||p.some(isNaN)){bad=true;return}if(p.length===2)o.push({n:p[0],kg:p[1]});else for(var i=0;i<p[0];i++)o.push({n:p[1],kg:p[2]})});return{s:o,bad:bad}}
+function row(n,s){var d=document.createElement("div");d.style.cssText="border-top:1px solid var(--soft);padding-top:10px;margin-top:10px";d.innerHTML='<div style="display:flex;gap:8px"><input class="wn" list="wkNames" autocomplete="off" placeholder="Gyakorlat neve"><button type="button" aria-label="Törlés">✕</button></div><input class="ws" placeholder="10x30 10x40 10x50" style="margin-top:6px"><div class="sub wv" style="margin:4px 0 0;font-size:12px"></div>';var a=d.querySelector(".wn"),b=d.querySelector(".ws"),v=d.querySelector(".wv");a.value=n||"";b.value=s||"";function u(){var q=parse(b.value);v.textContent=q.bad?"Néhány tétel nem értelmezhető":q.s.length?q.s.length+" sorozat":""}b.oninput=u;d.querySelector("button").onclick=function(){d.remove()};$("wkX").appendChild(d);u();return a}
+function reset(){eid=null;$("wkD").value=key(new Date());$("wkT").value="PUSH";$("wkM").value="";$("wkX").textContent="";$("wkSave").textContent="Edzés mentése";$("wkCancel").hidden=true}
+function load(w,copy){eid=copy?null:w.id;$("wkD").value=copy?key(new Date()):w.date;$("wkT").value=w.type||"PUSH";$("wkM").value=w.min||"";$("wkX").textContent="";w.ex.forEach(function(e){row(e.name,e.sets)});$("wkSave").textContent=copy?"Edzés mentése":"Módosítás mentése";$("wkCancel").hidden=false;$("wkMsg").textContent=copy?"Átmásolva. Írd át, ami változott, és mentsd.":"";window.scrollTo({top:0,behavior:"smooth"})}
+function sync(d){var a=S.act[d]=S.act[d]||{},g=0;S.wk.forEach(function(x){if(x.date===d)g+=x.min||60});var k=a.t==="sport"||a.t==="both";
+if(g){a.t=k?"both":"gym";if(!k)a.m=g}else if(a.t==="gym"){delete a.t;delete a.m}else if(a.t==="both")a.t="sport"}
+$("wkCancel").onclick=function(){reset();$("wkMsg").textContent=""};
+function nz(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function addEx(n,s){var f=$("wkX").children;if(f.length===1&&!f[0].querySelector(".wn").value.trim()&&!f[0].querySelector(".ws").value.trim())f[0].remove();row(n,s);$("wkPick").value="";sugg()}
+function sugg(){var t=$("wkPick").value.trim(),q=nz(t),B=$("wkSug");B.textContent="";if(!q)return;
+function sb(txt,f){var b=document.createElement("button");b.type="button";b.style.cssText="display:block;width:100%;text-align:left;white-space:normal;margin-top:6px";b.textContent=txt;b.onclick=f;B.appendChild(b)}
+var ex=false;Object.keys(lastS).filter(function(n){return nz(n).indexOf(q)>-1}).slice(0,8).forEach(function(n){if(nz(n)===q)ex=true;sb(n+" — "+lastS[n],function(){addEx(n,lastS[n])})});
+if(!ex)sb("+ Új gyakorlat: "+t,function(){addEx(t,"")})}
+$("wkPick").oninput=sugg;
+$("wkPick").onkeydown=function(e){if(e.key!=="Enter")return;e.preventDefault();var t=this.value.trim(),q=nz(t);if(!q)return;var m=Object.keys(lastS).filter(function(n){return nz(n)===q});if(!m.length)m=Object.keys(lastS).filter(function(n){return nz(n).indexOf(q)>-1});if(m.length===1)addEx(m[0],lastS[m[0]]);else addEx(t,"")};
+$("wkQ").oninput=function(){wrender()};
+$("wkSave").onclick=function(){var ex=[],n=0;Array.prototype.forEach.call($("wkX").children,function(d){var a=d.querySelector(".wn").value.trim(),b=d.querySelector(".ws").value.trim();if(a||b){ex.push({name:a||"Gyakorlat",sets:b});n+=parse(b).s.length}});
+if(!ex.length){$("wkMsg").textContent="Adj meg legalább egy gyakorlatot.";return}
+var d=$("wkD").value||key(new Date()),m=Math.round(pf($("wkM").value));if(!(m>0))m=Math.round(10+n*2.5);
+var w={id:eid||String(Date.now()),date:d,type:$("wkT").value,min:m,ex:ex},i=S.wk.findIndex(function(x){return x.id===eid}),od=i>=0?S.wk[i].date:null;
+if(i>=0)S.wk[i]=w;else S.wk.push(w);sync(d);if(od&&od!==d)sync(od);save();render();
+var k=dayK(d);reset();wrender();$("wkMsg").textContent="Elmentve. "+d.replace(/-/g,".")+". kalóriaszükséglete: "+k+" kcal ("+m+" perc edzéssel számolva). A részletek a Kalória fülön vannak."};
+function wrender(){var L=$("wkList"),dl=$("wkNames"),pk=$("wkPick");L.textContent="";
+S.wk.sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});lastS={};
+S.wk.forEach(function(w){w.ex.forEach(function(e){if(!lastS[e.name])lastS[e.name]=e.sets})});
+dl.innerHTML="";
+Object.keys(lastS).forEach(function(n){var o=document.createElement("option");o.value=n;dl.appendChild(o)});
+if(!S.wk.length){L.innerHTML='<div class="empty">Még nincs mentett edzés.</div>';return}
+var wq=nz($("wkQ").value.trim()).split(/\s+/).filter(Boolean),FL=S.wk.filter(function(w){var h=nz(w.type+" "+w.date+" "+w.date.replace(/-/g,".")+" "+w.ex.map(function(e){return e.name+" "+e.sets}).join(" "));return wq.every(function(t){return h.indexOf(t)>-1})});
+if(!FL.length){L.innerHTML='<div class="empty">Nincs találat.</div>';return}
+FL.forEach(function(w){var c=document.createElement("div");c.style.cssText="border-top:1px solid var(--soft);padding:10px 0";
+var h=document.createElement("b");h.textContent=w.type+" · "+w.date.replace(/-/g,".")+". · "+w.min+" perc";c.appendChild(h);
+w.ex.forEach(function(e){var p=document.createElement("div");p.className="sub";p.style.margin="4px 0 0";p.textContent=e.name+": "+parse(e.sets).s.map(function(s){return s.n+"×"+s.kg+" kg"}).join(", ");c.appendChild(p)});
+var b=document.createElement("div");b.style.cssText="display:flex;gap:8px;margin-top:8px";
+function btn(t,f){var x=document.createElement("button");x.type="button";x.textContent=t;x.onclick=f;b.appendChild(x);return x}
+btn("Másolás",function(){load(w,true)});btn("Szerkesztés",function(){load(w,false)});
+var ar=false,dx=btn("Törlés",function(){if(!ar){ar=true;dx.textContent="Biztos?";setTimeout(function(){ar=false;dx.textContent="Törlés"},3500);return}S.wk=S.wk.filter(function(x){return x!==w});sync(w.date);save();render();wrender()});
+c.appendChild(b);L.appendChild(c)})}
+reset();
+})();
+})();
+</script>
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+var rc=[],dref=null,busy=false,cur=null,KEY2="bevasarlas_v1";
+var PB="Egy bevásárló app kapja ez a fotót egy magyar pénztári blokkról. Olvasd ki belőle a boltot, a dátumot és az összes tételt. A tételek rövidítéseit írd ki érthető terméknévre (pl. „TEJ 2.8% 1L” → tej 2,8% 1 l). Kedvezmény sorokat negatív összegű tételként add meg. Az árak forintban, egész számként legyenek, az adott tétel végösszegével (mennyiség × egységár). Válaszolj KIZÁRÓLAG egyetlen JSON objektummal, magyarázat és kódblokk nélkül, ebben a formában: {\"store\":\"bolt neve\",\"date\":\"ÉÉÉÉ-HH-NN\",\"total\":végösszeg,\"items\":[{\"name\":\"termék\",\"qty\":mennyiség szám vagy null,\"unit\":\"db vagy kg vagy l\",\"price\":összeg}]}";
+function n(v){var x=Number(String(v==null?"":v).replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0}
+function fmt(v){return Math.round(v).toLocaleString("hu-HU")+" Ft"}
+function el(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function save(){try{localStorage.setItem(KEY2,JSON.stringify(rc))}catch(e){}if(dref){try{dref.set({json:JSON.stringify(rc),t:Date.now()}).catch(function(){})}catch(e){}}}
+function rows(box,it){it.forEach(function(x){var d=el("div",null,"row"),l=el("div");l.appendChild(el("div",x.name));if(x.qty)l.appendChild(el("div",x.qty+(x.unit?" "+x.unit:""),"m"));d.appendChild(l);d.appendChild(el("b",fmt(x.price)));box.appendChild(d)})}
+function render(){
+  var b=$("bNew");b.textContent="";
+  if(cur){b.appendChild(el("b",(cur.store||"Ismeretlen bolt")+" · "+(cur.date||"")+" · "+fmt(cur.total)));rows(b,cur.items);
+    var sv=el("button","Mentés","primary"),ds=el("button","Elvetés");sv.style.width=ds.style.width="100%";ds.style.marginTop="8px";
+    sv.onclick=function(){rc.unshift(cur);cur=null;$("bMsg").textContent="";save();render()};
+    ds.onclick=function(){cur=null;$("bMsg").textContent="";render()};b.appendChild(sv);b.appendChild(ds)}
+  var L=$("bList"),tot=0;L.textContent="";
+  rc.forEach(function(x,i){tot+=x.total;var d=el("details");d.appendChild(el("summary",(x.store||"Bolt")+" · "+(x.date||"")+" · "+fmt(x.total)));rows(d,x.items);
+    var del=el("button","Törlés");del.onclick=function(){if(del.dataset.s){rc.splice(i,1);save();render()}else{del.dataset.s=1;del.textContent="Biztosan törlöd?"}};d.appendChild(del);L.appendChild(d)});
+  $("bSum").textContent=rc.length?rc.length+" blokk, összesen "+fmt(tot):"Még nincs mentett blokk."
+}
+$("bBtn").onclick=function(){if(!busy)$("bIn").click()};
+$("bIn").onchange=async function(){
+  var inp=this,f=inp.files&&inp.files[0],m=$("bMsg");if(!f||busy)return;
+  busy=true;m.textContent="Blokk olvasása…";
+  try{
+    var sample=null;
+    if(window.claude&&claude.use){
+      try{sample=await claude.use("sample")}catch(x){}
+      if(!sample){var perms=null;try{perms=await claude.use("permissions")}catch(x){}
+        if(perms){try{await perms.request(["sample"])}catch(x){}try{sample=await claude.use("sample")}catch(x){}}}
+    }
+    if(!sample)throw {code:"images_unavailable"};
+    var res=await sample.json(PB,{images:[f],cache:false});
+    var it=(Array.isArray(res.items)?res.items:[]).map(function(x){return {name:String(x.name||""),qty:x.qty==null?"":String(x.qty),unit:String(x.unit||""),price:n(x.price)}}).filter(function(x){return x.name});
+    if(!it.length)throw {code:"invalid_json"};
+    var sum=it.reduce(function(a,x){return a+x.price},0);
+    cur={store:String(res.store||""),date:String(res.date||""),total:n(res.total)||sum,items:it};
+    m.textContent="Ellenőrizd a tételeket, és mentsd el. A végösszeg a blokkról olvasott érték, a tételek összege: "+fmt(sum)+".";
+    render()
+  }catch(e){
+    var c=e&&e.code,t={not_granted:"A blokk olvasásához engedélyezned kell, hogy az oldal használja a Claude-ot.",rate_limited:"Túl sok kérés vagy elfogyott a keret. Próbáld meg később.",image_rejected:"Ezt a képet nem tudtam feldolgozni. Próbálj másikat.",invalid_json:"Nem sikerült tételeket kiolvasni. Próbálj élesebb, teljes blokkról készült képet.",images_unavailable:"Ebben a nézetben nem érhető el a fotóelemzés. Nyisd meg az oldalt a Claude appban vagy a claude.ai-on."};
+    m.textContent=t[c]||"Nem sikerült az olvasás. Próbáld újra."
+  }finally{busy=false;inp.value=""}
+};
+try{rc=JSON.parse(localStorage.getItem(KEY2)||"[]")||[]}catch(e){rc=[]}
+render();
+(async function(){
+  try{
+    if(!window.claude||!claude.use)return;
+    var user=await claude.use("user"),db=await claude.use("db");if(!user||!db)return;
+    var id=await user.id();if(!id)return;
+    var r1=db.collection("data/users/"+id).doc("receipts"),sn=await r1.get();
+    if(sn.exists){var d=sn.data();if(d&&d.json){var a=JSON.parse(d.json);if(Array.isArray(a)){rc=a;render()}}}
+    dref=r1
+  }catch(e){}
+})();
+window.__krc={get:function(){return rc},set:function(a){rc=Array.isArray(a)?a:[];save();render()}};
+})();
+</script>
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+var pend=null;
+function say(t){$("ioMsg").textContent=t}
+function stamp(){var d=new Date(),m=d.getMonth()+1,n=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(n<10?"0":"")+n}
+function build(){var k=window.__kio,r=window.__krc;if(!k||!r)return null;return JSON.stringify({app:"edzes-kaloria",v:1,exported:new Date().toISOString(),state:k.get(),receipts:r.get()},null,1)}
+function parse(t){var o;try{o=JSON.parse(t)}catch(e){return null}
+  if(!o||o.app!=="edzes-kaloria"||!o.state||!o.state.goals||!o.state.log)return null;
+  if(o.receipts&&!Array.isArray(o.receipts))return null;return o}
+function hideConfirm(){$("ioOk").hidden=true;$("ioNo").hidden=true}
+function stage(t){var o=parse(t);if(!o){pend=null;hideConfirm();say("Ez nem érvényes mentés.");return}
+  pend=o;var days=Object.keys(o.state.log).length,wk=(o.state.wk||[]).length,rc=(o.receipts||[]).length;
+  say("A mentésben "+days+" naplózott nap, "+wk+" edzés és "+rc+" bevásárlási blokk van. A betöltés felülírja a jelenlegi adatokat.");
+  $("ioOk").hidden=false;$("ioNo").hidden=false}
+$("ioExp").onclick=async function(){
+  var txt=build();if(!txt){say("Az app még tölt, próbáld újra egy pillanat múlva.");return}
+  try{
+    var dl=(window.claude&&claude.use)?await claude.use("downloads"):null;
+    if(!dl&&!window.claude){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="edzes-kaloria-mentes.json";a.click();say("Mentés kész.");return}
+    if(!dl){$("ioTxt").value=txt;$("ioTxt").closest("details").open=true;say("Fájlmentés itt nem érhető el, másold ki a szöveget a lenti mezőből.");return}
+    await dl.save({filename:"edzes-kaloria-mentes-"+stamp()+".json",data:txt});say("Mentés kész.")
+  }catch(e){say(e&&e.code==="declined"?"A mentést elvetetted.":"Nem sikerült a mentés. Próbáld a szöveges mentést alul.")}
+};
+$("ioImp").onclick=function(){$("ioFile").click()};
+$("ioFile").onchange=async function(){var f=this.files&&this.files[0];if(!f)return;
+  try{stage(await f.text())}catch(e){say("A fájlt nem sikerült beolvasni.")}this.value=""};
+$("ioGen").onclick=function(){var t=build();if(!t){say("Az app még tölt, próbáld újra.");return}$("ioTxt").value=t;say("Másold ki a mezőből a teljes szöveget.")};
+$("ioLoad").onclick=function(){var t=$("ioTxt").value.trim();if(!t){say("Előbb illeszd be a mentés szövegét.");return}stage(t)};
+$("ioOk").onclick=function(){if(!pend)return;var k=window.__kio,r=window.__krc;if(!k||!r){say("Az app még tölt, próbáld újra.");return}
+  try{k.set(pend.state);r.set(pend.receipts||[]);say("Betöltve.")}catch(e){say("A betöltés nem sikerült.")}
+  pend=null;hideConfirm()};
+$("ioNo").onclick=function(){pend=null;hideConfirm();say("Elvetve.")};
+})();
+</script>
+<div id="ob" hidden style="position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:24px 16px">
+<form id="obf" class="card form" style="max-width:440px;margin:0 auto">
+<h2 class="full">Add meg az adataidat</h2><p class="sub full">Ebből becsüljük a napi céljaidat. Csak ebben a böngészőben tárolódik. Felnőtteknek készült.</p>
+<label>Nem<select name="m"><option value="1">Férfi</option><option value="0">Nő</option></select></label>
+<label>Életkor<input name="a" type="number" min="18" max="100" required></label>
+<label>Magasság (cm)<input name="h" type="number" min="130" max="230" required></label>
+<label>Testsúly (kg)<input name="w" type="number" min="35" max="300" step="0.1" required></label>
+<label>Cél<select name="g"><option value="0">Súlytartás</option><option value="300">Tömegelés</option><option value="-300">Fogyás</option></select></label>
+<label>Edzés hetente<input name="d" type="number" min="0" max="7" value="3" required></label>
+<button class="primary full">Mentés</button></form></div>
+<script>
+(function(){
+var ob=document.getElementById("ob"),F=document.getElementById("obf"),K=window.__kio;
+F.onsubmit=function(ev){ev.preventDefault();var P={};["m","a","h","w","g","d"].forEach(function(n){P[n]=+F.elements[n].value});
+ var bmr=10*P.w+6.25*P.h-5*P.a+(P.m?5:-161),k=Math.round(Math.max(bmr*1.1,bmr*(1.35+.05*P.d)+P.g)/10)*10,p=Math.round(1.8*P.w),f=Math.round(P.w),S=K.get();
+ S.profile=P;S.goals={k:k,p:p,f:f,c:Math.max(0,Math.round((k-4*p-9*f)/4)),u:400,s:P.g};S.weights=S.weights||{};S.weights[new Date().toLocaleDateString("sv")]=P.w;K.set(S);ob.hidden=true};
+var b=document.createElement("button");b.type="button";b.textContent="Adataim módosítása";b.onclick=function(){ob.hidden=false};document.getElementById("gk").closest("details").appendChild(b);
+if(!K.get().profile)ob.hidden=false;
+if(!window.claude){document.getElementById("tabB").hidden=true;document.getElementById("vList").closest("section").hidden=true;
+ document.getElementById("fab").onclick=function(){document.getElementById("tabK").click();document.getElementById("name").focus()}}
+})();
+</script>
+</body>
+</html>
