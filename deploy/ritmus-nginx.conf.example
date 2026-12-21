@@ -1,0 +1,31 @@
+# Add the limit_req_zone directive inside the Nginx http{} context.
+# On Ubuntu, a file in /etc/nginx/conf.d/ is normally included from http{}.
+limit_req_zone $binary_remote_addr zone=ritmus_api:10m rate=10r/m;
+
+server {
+    listen 80;
+    server_name ritmus.example.com;
+
+    client_max_body_size 9m;
+
+    location /api/ {
+        limit_req zone=ritmus_api burst=5 nodelay;
+        proxy_pass http://127.0.0.1:8020;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 90s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8020;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 90s;
+    }
+}
