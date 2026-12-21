@@ -142,6 +142,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </section>
 <section class="card"><h2>Mentett blokkok</h2><div class="sub" id="bSum"></div><div id="bList"></div><p class="sub">Árösszehasonlításhoz: <a href="https://arfigyelo.gvh.hu/" target="_blank" rel="noopener" style="color:var(--acc)">GVH Árfigyelő</a>.</p></section>
 </div>
+<div id="vE" hidden>
 <section class="card"><h2>Mozgás</h2>
   <div class="form">
     <div><label for="aSteps">Lépésszám</label><input id="aSteps" inputmode="numeric" placeholder="pl. 8500" autocomplete="off"></div>
@@ -207,7 +208,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <p class="sub">A célok becslésen alapulnak (a megadott adataid alapján). A heti méréseid alapján finomítsd őket. Az adatok ebben a böngészőben tárolódnak.</p>
 </details></section>
 <section class="card" id="ioCard"><h2>Adatmentés</h2>
-<p class="sub">Az egész napló (étkezések, edzések, súly, bevásárlás) egy fájlba. A képminiatűrök nem kerülnek bele.</p>
+<p class="sub">Az egész napló (étkezések, edzések, súly, bevásárlás) egy fájlba kerül, a csatolt képekkel együtt. Az exportfájlt kezeld bizalmasan.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ioExp" type="button" class="primary" style="flex:1">Exportálás</button><button id="ioImp" type="button" style="flex:1">Importálás</button></div>
 <input id="ioFile" type="file" accept=".json,application/json" hidden>
 <p class="sub" id="ioMsg" role="status" aria-live="polite"></p>
