@@ -66,7 +66,7 @@ class ReceiptItem(BaseModel):
     name: str = Field(min_length=1, max_length=180)
     quantity: str | None = Field(default=None, max_length=40)
     unit: str | None = Field(default=None, max_length=20)
-    price_huf: int | None = Field(default=None, ge=0, le=100_000_000)
+    price_huf: int | None = Field(default=None, ge=-100_000_000, le=100_000_000)
 
 
 class ReceiptAnalysis(BaseModel):
