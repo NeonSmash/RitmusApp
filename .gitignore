@@ -1,0 +1,21 @@
+# Local Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Local logs, databases and temporary uploads
+*.log
+*.sqlite
+*.sqlite3
+.tmp/
+uploads/
