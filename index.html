@@ -225,7 +225,7 @@ var S={goals:{k:2200,p:120,c:250,f:70,u:400},log:{}};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.goals&&o.log)S=o}}catch(e){}
 if(!S.weights)S.weights={};
 if(!S.act)S.act={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){var m=document.getElementById("estMsg");if(m)m.textContent="A böngésző tárhelye megtelt. Exportáld az adataidat, és távolíts el néhány régi képet."}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){var m=document.getElementById("estMsg");if(m)m.textContent="A böngésző tárhelye megtelt. Exportáld az adataidat, távolíts el néhány régi képet, majd próbáld újra.";return false}}
 function $(id){return document.getElementById(id)}
 function key(d){var m=d.getMonth()+1,n=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(n<10?"0":"")+n}
 var cur=new Date();cur.setHours(12,0,0,0);
@@ -464,7 +464,7 @@ $("add").onclick=function(){
   var entry={id:Date.now()+Math.random(),name:name,meal:$("meal").value||MEALS[Math.min(arr.length,MEALS.length-1)],k:k,p:p,c:c,f:f,ing:parseIng($("ing").value)};
   var uv=$("u").value.trim();if(uv){entry.u=num(uv);entry.us="k"}
   if(pendingFoodImage)entry.img=pendingFoodImage;
-  entry.emo=emoKw(name);arr.push(entry);pendingFoodImage=null;save();
+  entry.emo=emoKw(name);arr.push(entry);if(!save()){arr.pop();return}pendingFoodImage=null;
   ["name","ing","k","p","c","f","u"].forEach(function(id){$(id).value=""});
   $("foodPhoto").value="";$("foodPhotoPreview").textContent="";$("foodPhotoClear").hidden=true;$("estMsg").textContent="";
   if(ftReset)ftReset();render()
@@ -775,7 +775,7 @@ reset();
  function n(v){var x=Number(String(v==null?"":v).split(" ").join("").replace(",", "."));return isFinite(x)?x:0}
  function fmt(v){return Math.round(v).toLocaleString("hu-HU")+" Ft"}
  function el(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
- function save(){try{localStorage.setItem(KEY2,JSON.stringify(rc))}catch(e){$("bMsg").textContent="A böngésző tárhelye megtelt. Exportáld az adataidat, és távolíts el régi képeket."}}
+ function save(){try{localStorage.setItem(KEY2,JSON.stringify(rc));return true}catch(e){$("bMsg").textContent="A böngésző tárhelye megtelt. Exportáld az adataidat, távolíts el régi képeket, majd próbáld újra.";return false}}
  function rows(box,it){(it||[]).forEach(function(x){var d=el("div",null,"row"),l=el("div");l.appendChild(el("div",x.name));if(x.qty)l.appendChild(el("div",x.qty+(x.unit?" "+x.unit:""),"m"));d.appendChild(l);d.appendChild(el("b",fmt(x.price)));box.appendChild(d)})}
  function render(){
   var L=$("bList"),tot=0;L.textContent="";
@@ -783,7 +783,7 @@ reset();
    tot+=n(x.total);var d=el("details");d.appendChild(el("summary",(x.store||"Bolt")+" · "+(x.date||"")+" · "+fmt(x.total)));
    if(typeof x.img==="string"&&x.img.indexOf("data:image/")===0){var im=el("img");im.src=x.img;im.alt="Bevásárlási blokk";im.loading="lazy";im.style.cssText="width:100%;max-height:320px;object-fit:contain;margin:10px 0;border-radius:12px;background:var(--soft)";d.appendChild(im)}
    if(x.note)d.appendChild(el("p",x.note,"sub"));rows(d,x.items);
-   var del=el("button","Blokk törlése");del.type="button";del.style.marginTop="8px";del.onclick=function(){rc.splice(i,1);save();render()};d.appendChild(del);L.appendChild(d);
+   var del=el("button","Blokk törlése");del.type="button";del.style.marginTop="8px";del.onclick=function(){var removed=rc.splice(i,1)[0];if(!save())rc.splice(i,0,removed);render()};d.appendChild(del);L.appendChild(d);
   });
   $("bSum").textContent=rc.length?rc.length+" blokk, összesen "+fmt(tot):"Még nincs mentett blokk.";
  }
@@ -806,7 +806,7 @@ reset();
   var total=n($("bTotal").value),note=$("bNote").value.trim();
   if(!$("bTotal").value.trim()&&!note&&!receiptImage){$("bMsg").textContent="Adj meg legalább egy összeget, megjegyzést vagy blokkfotót.";return}
   if(total<0){$("bMsg").textContent="Az összeg nem lehet negatív.";return}
-  rc.unshift({store:store,date:date,total:total,note:note,items:[],img:receiptImage||null});save();render();
+  rc.unshift({store:store,date:date,total:total,note:note,items:[],img:receiptImage||null});if(!save()){rc.shift();return}render();
   $("bStore").value="";$("bDate").value=new Date().toLocaleDateString("sv");$("bTotal").value="";$("bNote").value="";$("bIn").value="";$("bPreview").textContent="";$("bClearImage").hidden=true;receiptImage=null;$("bMsg").textContent="A blokk mentve.";
  };
  try{var old=JSON.parse(localStorage.getItem(KEY2)||"[]");if(Array.isArray(old))rc=old}catch(e){rc=[]}
