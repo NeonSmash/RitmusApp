@@ -668,16 +668,16 @@ render();
   msg.textContent="A táblázatban talált összetevők értékei kitöltve."+(L.rest.length?" Nem talált összetevők: "+L.rest.join(", ")+". Ezeket külön add hozzá vagy javítsd kézzel.":"")+(L.uOk?"":" Egyes purinértékek hiányoznak, ezért a purinmező üres maradt.");
  };
  $("foodPhoto").onchange=async function(){
-  var f=this.files&&this.files[0];if(!f)return;var msg=$("estMsg");
+  var f=this.files&&this.files[0];if(!f)return;var msg=$("estMsg");$("foodPhotoAnalyze").disabled=true;pendingFoodImage=null;
   if(!f.type||f.type.indexOf("image/")!==0){msg.textContent="Kérlek, képfájlt válassz.";this.value="";return}
   if(f.size>10*1024*1024){msg.textContent="A kép legfeljebb 10 MB lehet.";this.value="";return}
-  msg.textContent="Kép tömörítése…";$("foodPhotoAnalyze").disabled=false;
+  msg.textContent="Kép tömörítése…";
   try{
    pendingFoodImage=await window.__compressImage(f);
    if(!pendingFoodImage)throw new Error("image");
    var im=document.createElement("img");im.src=pendingFoodImage;im.alt="Étel előnézete";im.style.cssText="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:var(--soft)";
-   $("foodPhotoPreview").textContent="";$("foodPhotoPreview").appendChild(im);$("foodPhotoClear").hidden=false;msg.textContent="A kép csatolva lesz az ételbejegyzéshez.";
-  }catch(e){pendingFoodImage=null;msg.textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
+   $("foodPhotoPreview").textContent="";$("foodPhotoPreview").appendChild(im);$("foodPhotoClear").hidden=false;$("foodPhotoAnalyze").disabled=false;msg.textContent="A kép csatolva lesz az ételbejegyzéshez.";
+  }catch(e){pendingFoodImage=null;$("foodPhotoAnalyze").disabled=true;msg.textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
  };
  $("foodPhotoAnalyze").onclick=async function(){
   var file=$("foodPhoto").files&&$("foodPhoto").files[0],btn=this,msg=$("estMsg");
@@ -689,6 +689,7 @@ render();
    var data=await response.json().catch(function(){return {detail:"A szerver nem értelmezhető választ adott."}});
    if(!response.ok)throw new Error(data.detail||"Az étel elemzése nem sikerült.");
    var a=data.analysis||data;
+   ["k","p","c","f","ing","u"].forEach(function(id){$(id).value=""});
    if(a.food_name) $("name").value=a.food_name;
    if(a.calories_kcal!=null) $("k").value=Math.round(a.calories_kcal);
    if(a.protein_g!=null) $("p").value=Number(a.protein_g).toFixed(1).replace(".",",");
@@ -765,7 +766,7 @@ reset();
  function fmt(v){return Math.round(v).toLocaleString("hu-HU")+" Ft"}
  function el(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
  function save(){try{localStorage.setItem(KEY2,JSON.stringify(rc));return true}catch(e){$("bMsg").textContent="A böngésző tárhelye megtelt. Exportáld az adataidat, távolíts el régi képeket, majd próbáld újra.";return false}}
- function rows(box,it){(it||[]).forEach(function(x){var d=el("div",null,"row"),l=el("div");l.appendChild(el("div",x.name));if(x.qty)l.appendChild(el("div",x.qty+(x.unit?" "+x.unit:""),"m"));d.appendChild(l);d.appendChild(el("b",fmt(x.price)));box.appendChild(d)})}
+ function rows(box,it){(it||[]).forEach(function(x){var d=el("div",null,"row"),l=el("div");l.appendChild(el("div",x.name));if(x.qty)l.appendChild(el("div",x.qty+(x.unit?" "+x.unit:""),"m"));d.appendChild(l);d.appendChild(el("b",x.price==null?"–":fmt(x.price)));box.appendChild(d)})}
  function render(){
   var L=$("bList"),tot=0;L.textContent="";
   rc.forEach(function(x,i){
@@ -778,15 +779,15 @@ reset();
  }
  $("bDate").value=new Date().toLocaleDateString("sv");
  $("bIn").onchange=async function(){
-  var f=this.files&&this.files[0];if(!f)return;
-  if(!f.type||f.type.indexOf("image/")!==0){$("bMsg").textContent="Kérlek, képfájlt válassz.";this.value="";return}
-  if(f.size>10*1024*1024){$("bMsg").textContent="A kép legfeljebb 10 MB lehet.";this.value="";return}
-  $("bMsg").textContent="Kép tömörítése…";$("bAnalyze").disabled=false;receiptItems=[];$("bAnalyzedItems").textContent="";
+  var f=this.files&&this.files[0];if(!f)return;$("bAnalyze").disabled=true;receiptImage=null;
+  if(!f.type||f.type.indexOf("image/")!==0){$("bMsg").textContent="Kérlek, képfájlt válassz.";$("bAnalyze").disabled=true;this.value="";return}
+  if(f.size>10*1024*1024){$("bMsg").textContent="A kép legfeljebb 10 MB lehet.";$("bAnalyze").disabled=true;this.value="";return}
+  $("bMsg").textContent="Kép tömörítése…";receiptItems=[];$("bAnalyzedItems").textContent="";
   try{
    receiptImage=await window.__compressImage(f);if(!receiptImage)throw new Error("image");
    var im=el("img");im.src=receiptImage;im.alt="Blokk előnézete";im.style.cssText="width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:var(--soft)";
-   $("bPreview").textContent="";$("bPreview").appendChild(im);$("bClearImage").hidden=false;$("bMsg").textContent="A blokk képe csatolva.";
-  }catch(e){receiptImage=null;$("bMsg").textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
+   $("bPreview").textContent="";$("bPreview").appendChild(im);$("bClearImage").hidden=false;$("bAnalyze").disabled=false;$("bMsg").textContent="A blokk képe csatolva.";
+  }catch(e){receiptImage=null;$("bAnalyze").disabled=true;$("bMsg").textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
  };
  $("bAnalyze").onclick=async function(){
   var file=$("bIn").files&&$("bIn").files[0],btn=this;
@@ -801,7 +802,7 @@ reset();
    if(a.store) $("bStore").value=a.store;
    if(a.date) $("bDate").value=a.date;
    if(a.total_huf!=null) $("bTotal").value=String(Math.round(a.total_huf));
-   receiptItems=(Array.isArray(a.items)?a.items:[]).map(function(x){return {name:String(x.name||"Ismeretlen termék"),qty:x.quantity==null?"":String(x.quantity),unit:String(x.unit||""),price:x.price_huf==null?0:Number(x.price_huf)}});
+   receiptItems=(Array.isArray(a.items)?a.items:[]).map(function(x){return {name:String(x.name||"Ismeretlen termék"),qty:x.quantity==null?"":String(x.quantity),unit:String(x.unit||""),price:x.price_huf==null?null:Number(x.price_huf)}});
    var preview=$("bAnalyzedItems");preview.textContent="";
    if(receiptItems.length){var h=el("b","Felismerett tételek – mentés előtt ellenőrizd");h.style.display="block";h.style.marginBottom="6px";preview.appendChild(h);rows(preview,receiptItems)}
    var conf={low:"alacsony",medium:"közepes",high:"magas"}[a.confidence]||"közepes";
