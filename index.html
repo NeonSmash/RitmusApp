@@ -110,7 +110,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <section class="card" id="addCard">
 <h2>Étel hozzáadása</h2><div class="form">
 <div class="full"><label for="name">Megnevezés</label><input id="name" placeholder="pl. rántotta 2 tojásból + 2 szelet toast kenyér" autocomplete="off"></div>
-<div class="full"><label for="foodPhoto">Étel képe (opcionális)</label><input id="foodPhoto" type="file" accept="image/*"><div id="foodPhotoPreview" style="margin-top:8px"></div><button id="foodPhotoClear" type="button" style="width:100%;margin-top:8px" hidden>Kép eltávolítása</button><p class="sub" style="font-size:12px;margin:6px 0 0">A kép csak a naplóbejegyzéshez kerül csatolásra, automatikus felismerés nem történik. A kép tömörítve, ebben a böngészőben tárolódik.</p></div>
+<div class="full"><label for="foodPhoto">Étel képe (opcionális)</label><input id="foodPhoto" type="file" accept="image/*"><button id="foodPhotoAnalyze" type="button" style="width:100%;margin-top:8px" disabled>Étel felismerése és tápérték becslése</button><div id="foodPhotoPreview" style="margin-top:8px"></div><button id="foodPhotoClear" type="button" style="width:100%;margin-top:8px" hidden>Kép eltávolítása</button><p class="sub" style="font-size:12px;margin:6px 0 0">A kép elemzése a Ritmus VPS-en futó AI-szolgáltatással történik. A becsült adag és tápérték ellenőrzést igényel; a fotó a naplóbejegyzéshez is csatolható.</p></div>
 <div class="full" id="estBox"><button id="est" type="button" style="width:100%">Kitöltés az ételtáblázatból</button><div class="sub" id="estMsg" role="status" style="margin:6px 0 0"></div></div>
 <div class="full" id="ftBox"><label for="ftQ">Étel keresése az ételtáblázatban (100 g-ra)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="ftQ" type="search" autocomplete="off" placeholder="pl. csirkemell, rizs…"><select id="ftCat" aria-label="Kategória"></select></div><div id="ftSug" style="max-height:260px;overflow:auto"></div><div id="ftPick"></div><div id="ftPlate"></div><div class="sub" id="ftMsg" role="status" style="margin:6px 0 0"></div><div class="sub" style="font-size:12px;margin:6px 0 0">Az étel- és kategórialista a KalóriaBázis kalóriatáblázata alapján készült, az értékek tipikus referenciaadatok (a ~ jel közelítést jelent). Teljes táblázat: <a href="https://m.kaloriabazis.hu/kaloriatablazat" target="_blank" rel="noopener" style="color:var(--acc)">KalóriaBázis</a></div></div>
 <div class="full"><label for="ing">Összetevők (opcionális)</label><input id="ing" placeholder="pl. tojás, kenyér, vaj" autocomplete="off"></div>
@@ -134,7 +134,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div><label for="bDate">Vásárlás dátuma</label><input id="bDate" type="date"></div>
 <div><label for="bTotal">Végösszeg (Ft)</label><input id="bTotal" inputmode="decimal" placeholder="pl. 12450"></div>
 <div class="full"><label for="bNote">Megjegyzés / vásárolt termékek (opcionális)</label><textarea id="bNote" rows="3" placeholder="Termékek, mennyiségek vagy egyéb megjegyzés"></textarea></div>
-<div class="full"><label for="bIn">Blokk képe (opcionális)</label><input id="bIn" type="file" accept="image/*"><div id="bPreview" style="margin-top:8px"></div><button id="bClearImage" type="button" style="width:100%;margin-top:8px" hidden>Kép eltávolítása</button><p class="sub" style="font-size:12px;margin:6px 0 0">A blokk képe csatolható a bejegyzéshez. A tételeket és az összeget kézzel kell rögzíteni; automatikus blokkfelismerés nincs.</p></div>
+<div class="full"><label for="bIn">Blokk képe (opcionális)</label><input id="bIn" type="file" accept="image/*"><button id="bAnalyze" type="button" style="width:100%;margin-top:8px" disabled>Blokk feldolgozása</button><div id="bPreview" style="margin-top:8px"></div><div id="bAnalyzedItems" style="margin-top:8px"></div><button id="bClearImage" type="button" style="width:100%;margin-top:8px" hidden>Kép eltávolítása</button><p class="sub" style="font-size:12px;margin:6px 0 0">A blokk szövegét OCR olvassa ki, majd az AI megpróbálja felismerni a boltot, dátumot, tételeket és árakat. Mentés előtt ellenőrizd az eredményt.</p></div>
 <div class="full"><button id="bSave" class="primary" type="button" style="width:100%">Blokk mentése</button></div>
 </div><div class="sub" id="bMsg" role="status"></div>
 </section>
@@ -430,7 +430,7 @@ $("add").onclick=function(){
   if(pendingFoodImage)entry.img=pendingFoodImage;
   entry.emo=emoKw(name);arr.push(entry);if(!save()){arr.pop();return}pendingFoodImage=null;
   ["name","ing","k","p","c","f","u"].forEach(function(id){$(id).value=""});
-  $("foodPhoto").value="";$("foodPhotoPreview").textContent="";$("foodPhotoClear").hidden=true;$("estMsg").textContent="";
+  $("foodPhoto").value="";$("foodPhotoPreview").textContent="";$("foodPhotoClear").hidden=true;$("foodPhotoAnalyze").disabled=true;$("estMsg").textContent="";
   if(ftReset)ftReset();render()
 };
 ["gk","gp","gc","gf","gu","gs"].forEach(function(id){$(id).onchange=function(){
@@ -668,7 +668,7 @@ render();
   msg.textContent="A táblázatban talált összetevők értékei kitöltve."+(L.rest.length?" Nem talált összetevők: "+L.rest.join(", ")+". Ezeket külön add hozzá vagy javítsd kézzel.":"")+(L.uOk?"":" Egyes purinértékek hiányoznak, ezért a purinmező üres maradt.");
  };
  $("foodPhoto").onchange=async function(){
-  var f=this.files&&this.files[0];if(!f)return;var msg=$("estMsg");
+  var f=this.files&&this.files[0];if(!f)return;var msg=$("estMsg");$("foodPhotoAnalyze").disabled=true;pendingFoodImage=null;
   if(!f.type||f.type.indexOf("image/")!==0){msg.textContent="Kérlek, képfájlt válassz.";this.value="";return}
   if(f.size>10*1024*1024){msg.textContent="A kép legfeljebb 10 MB lehet.";this.value="";return}
   msg.textContent="Kép tömörítése…";
@@ -676,10 +676,36 @@ render();
    pendingFoodImage=await window.__compressImage(f);
    if(!pendingFoodImage)throw new Error("image");
    var im=document.createElement("img");im.src=pendingFoodImage;im.alt="Étel előnézete";im.style.cssText="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:var(--soft)";
-   $("foodPhotoPreview").textContent="";$("foodPhotoPreview").appendChild(im);$("foodPhotoClear").hidden=false;msg.textContent="A kép csatolva lesz az ételbejegyzéshez.";
-  }catch(e){pendingFoodImage=null;msg.textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
+   $("foodPhotoPreview").textContent="";$("foodPhotoPreview").appendChild(im);$("foodPhotoClear").hidden=false;$("foodPhotoAnalyze").disabled=false;msg.textContent="A kép csatolva lesz az ételbejegyzéshez.";
+  }catch(e){pendingFoodImage=null;$("foodPhotoAnalyze").disabled=true;msg.textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
  };
- $("foodPhotoClear").onclick=function(){pendingFoodImage=null;$("foodPhoto").value="";$("foodPhotoPreview").textContent="";this.hidden=true};
+ $("foodPhotoAnalyze").onclick=async function(){
+  var file=$("foodPhoto").files&&$("foodPhoto").files[0],btn=this,msg=$("estMsg");
+  if(!file){msg.textContent="Előbb tölts fel egy ételfotót.";return}
+  btn.disabled=true;btn.textContent="Elemzés folyamatban…";msg.textContent="A kép elemzése folyamatban. Ez néhány másodpercig tarthat.";
+  try{
+   var form=new FormData();form.append("file",file,file.name||"food.jpg");
+   var response=await fetch("/api/analyze/food",{method:"POST",body:form});
+   var data=await response.json().catch(function(){return {detail:"A szerver nem értelmezhető választ adott."}});
+   if(!response.ok)throw new Error(data.detail||"Az étel elemzése nem sikerült.");
+   var a=data.analysis||data;
+   ["k","p","c","f","ing","u"].forEach(function(id){$(id).value=""});
+   if(a.food_name) $("name").value=a.food_name;
+   if(a.calories_kcal!=null) $("k").value=Math.round(a.calories_kcal);
+   if(a.protein_g!=null) $("p").value=Number(a.protein_g).toFixed(1).replace(".",",");
+   if(a.carbs_g!=null) $("c").value=Number(a.carbs_g).toFixed(1).replace(".",",");
+   if(a.fat_g!=null) $("f").value=Number(a.fat_g).toFixed(1).replace(".",",");
+   if(Array.isArray(a.ingredients)) $("ing").value=a.ingredients.join(", ");
+   $("u").value="";
+   var confidence={low:"alacsony",medium:"közepes",high:"magas"}[a.confidence]||"közepes";
+   var note="Becsült adag: "+(a.portion_g!=null?Math.round(a.portion_g)+" g":"nem meghatározható")+". Bizonyosság: "+confidence+".";
+   if(a.calorie_range_kcal&&a.calorie_range_kcal.minimum!=null&&a.calorie_range_kcal.maximum!=null)note+=" Becsült kalóriatartomány: "+Math.round(a.calorie_range_kcal.minimum)+"–"+Math.round(a.calorie_range_kcal.maximum)+" kcal.";
+   if(Array.isArray(a.assumptions)&&a.assumptions.length)note+=" Feltételezések: "+a.assumptions.join("; ")+".";
+   msg.textContent=note+" Ellenőrizd és szükség esetén módosítsd az értékeket mentés előtt.";
+  }catch(e){msg.textContent=(e&&e.message)||"Az elemzés nem sikerült. Próbáld újra, vagy add meg kézzel az adatokat."}
+  finally{btn.disabled=false;btn.textContent="Étel felismerése és tápérték becslése"}
+ };
+ $("foodPhotoClear").onclick=function(){pendingFoodImage=null;$("foodPhoto").value="";$("foodPhotoPreview").textContent="";$("foodPhotoAnalyze").disabled=true;this.hidden=true};
 })();
 window.__kio={get:function(){return S},set:function(o){S=o;migrate();if(!S.wk)S.wk=[];if(!S.weights)S.weights={};if(!S.act)S.act={};save();render()}};
 (function(){
@@ -735,12 +761,12 @@ reset();
 <script>
 (function(){
  function $(id){return document.getElementById(id)}
- var rc=[],receiptImage=null,KEY2="bevasarlas_v1";
+ var rc=[],receiptImage=null,receiptItems=[],KEY2="bevasarlas_v1";
  function n(v){var x=Number(String(v==null?"":v).split(" ").join("").replace(",", "."));return isFinite(x)?x:0}
  function fmt(v){return Math.round(v).toLocaleString("hu-HU")+" Ft"}
  function el(t,txt,cls){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
  function save(){try{localStorage.setItem(KEY2,JSON.stringify(rc));return true}catch(e){$("bMsg").textContent="A böngésző tárhelye megtelt. Exportáld az adataidat, távolíts el régi képeket, majd próbáld újra.";return false}}
- function rows(box,it){(it||[]).forEach(function(x){var d=el("div",null,"row"),l=el("div");l.appendChild(el("div",x.name));if(x.qty)l.appendChild(el("div",x.qty+(x.unit?" "+x.unit:""),"m"));d.appendChild(l);d.appendChild(el("b",fmt(x.price)));box.appendChild(d)})}
+ function rows(box,it){(it||[]).forEach(function(x){var d=el("div",null,"row"),l=el("div");l.appendChild(el("div",x.name));if(x.qty)l.appendChild(el("div",x.qty+(x.unit?" "+x.unit:""),"m"));d.appendChild(l);d.appendChild(el("b",x.price==null?"–":fmt(x.price)));box.appendChild(d)})}
  function render(){
   var L=$("bList"),tot=0;L.textContent="";
   rc.forEach(function(x,i){
@@ -753,25 +779,46 @@ reset();
  }
  $("bDate").value=new Date().toLocaleDateString("sv");
  $("bIn").onchange=async function(){
-  var f=this.files&&this.files[0];if(!f)return;
-  if(!f.type||f.type.indexOf("image/")!==0){$("bMsg").textContent="Kérlek, képfájlt válassz.";this.value="";return}
-  if(f.size>10*1024*1024){$("bMsg").textContent="A kép legfeljebb 10 MB lehet.";this.value="";return}
-  $("bMsg").textContent="Kép tömörítése…";
+  var f=this.files&&this.files[0];if(!f)return;$("bAnalyze").disabled=true;receiptImage=null;
+  if(!f.type||f.type.indexOf("image/")!==0){$("bMsg").textContent="Kérlek, képfájlt válassz.";$("bAnalyze").disabled=true;this.value="";return}
+  if(f.size>10*1024*1024){$("bMsg").textContent="A kép legfeljebb 10 MB lehet.";$("bAnalyze").disabled=true;this.value="";return}
+  $("bMsg").textContent="Kép tömörítése…";receiptItems=[];$("bAnalyzedItems").textContent="";
   try{
    receiptImage=await window.__compressImage(f);if(!receiptImage)throw new Error("image");
    var im=el("img");im.src=receiptImage;im.alt="Blokk előnézete";im.style.cssText="width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:var(--soft)";
-   $("bPreview").textContent="";$("bPreview").appendChild(im);$("bClearImage").hidden=false;$("bMsg").textContent="A blokk képe csatolva.";
-  }catch(e){receiptImage=null;$("bMsg").textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
+   $("bPreview").textContent="";$("bPreview").appendChild(im);$("bClearImage").hidden=false;$("bAnalyze").disabled=false;$("bMsg").textContent="A blokk képe csatolva.";
+  }catch(e){receiptImage=null;$("bAnalyze").disabled=true;$("bMsg").textContent="A képet nem sikerült feldolgozni. Próbálj másikat."}
  };
- $("bClearImage").onclick=function(){receiptImage=null;$("bIn").value="";$("bPreview").textContent="";this.hidden=true;$("bMsg").textContent=""};
+ $("bAnalyze").onclick=async function(){
+  var file=$("bIn").files&&$("bIn").files[0],btn=this;
+  if(!file){$("bMsg").textContent="Előbb tölts fel egy blokkfotót.";return}
+  btn.disabled=true;btn.textContent="Blokk feldolgozása…";$("bMsg").textContent="A blokk szövegének felismerése és értelmezése folyamatban.";
+  try{
+   var form=new FormData();form.append("file",file,file.name||"receipt.jpg");
+   var response=await fetch("/api/analyze/receipt",{method:"POST",body:form});
+   var data=await response.json().catch(function(){return {detail:"A szerver nem értelmezhető választ adott."}});
+   if(!response.ok)throw new Error(data.detail||"A blokk feldolgozása nem sikerült.");
+   var a=data.analysis||data;
+   if(a.store) $("bStore").value=a.store;
+   if(a.date) $("bDate").value=a.date;
+   if(a.total_huf!=null) $("bTotal").value=String(Math.round(a.total_huf));
+   receiptItems=(Array.isArray(a.items)?a.items:[]).map(function(x){return {name:String(x.name||"Ismeretlen termék"),qty:x.quantity==null?"":String(x.quantity),unit:String(x.unit||""),price:x.price_huf==null?null:Number(x.price_huf)}});
+   var preview=$("bAnalyzedItems");preview.textContent="";
+   if(receiptItems.length){var h=el("b","Felismerett tételek – mentés előtt ellenőrizd");h.style.display="block";h.style.marginBottom="6px";preview.appendChild(h);rows(preview,receiptItems)}
+   var conf={low:"alacsony",medium:"közepes",high:"magas"}[a.confidence]||"közepes";
+   $("bMsg").textContent="Feldolgozás kész ("+(data.ocr_provider||"OCR")+"). Bizonyosság: "+conf+". "+(a.notes||"Ellenőrizd a végösszeget és a tételeket.");
+  }catch(e){$("bMsg").textContent=(e&&e.message)||"A blokk feldolgozása nem sikerült. Add meg kézzel az adatokat."}
+  finally{btn.disabled=false;btn.textContent="Blokk feldolgozása"}
+ };
+ $("bClearImage").onclick=function(){receiptImage=null;receiptItems=[];$("bIn").value="";$("bPreview").textContent="";$("bAnalyzedItems").textContent="";$("bAnalyze").disabled=true;this.hidden=true;$("bMsg").textContent=""};
  $("bSave").onclick=function(){
   var store=$("bStore").value.trim()||"Ismeretlen bolt";
   var date=$("bDate").value||new Date().toLocaleDateString("sv");
   var total=n($("bTotal").value),note=$("bNote").value.trim();
   if(!$("bTotal").value.trim()&&!note&&!receiptImage){$("bMsg").textContent="Adj meg legalább egy összeget, megjegyzést vagy blokkfotót.";return}
   if(total<0){$("bMsg").textContent="Az összeg nem lehet negatív.";return}
-  rc.unshift({store:store,date:date,total:total,note:note,items:[],img:receiptImage||null});if(!save()){rc.shift();return}render();
-  $("bStore").value="";$("bDate").value=new Date().toLocaleDateString("sv");$("bTotal").value="";$("bNote").value="";$("bIn").value="";$("bPreview").textContent="";$("bClearImage").hidden=true;receiptImage=null;$("bMsg").textContent="A blokk mentve.";
+  rc.unshift({store:store,date:date,total:total,note:note,items:receiptItems.slice(),img:receiptImage||null});if(!save()){rc.shift();return}render();
+  $("bStore").value="";$("bDate").value=new Date().toLocaleDateString("sv");$("bTotal").value="";$("bNote").value="";$("bIn").value="";$("bPreview").textContent="";$("bAnalyzedItems").textContent="";$("bClearImage").hidden=true;$("bAnalyze").disabled=true;receiptImage=null;receiptItems=[];$("bMsg").textContent="A blokk mentve.";
  };
  try{var old=JSON.parse(localStorage.getItem(KEY2)||"[]");if(Array.isArray(old))rc=old}catch(e){rc=[]}
  render();
